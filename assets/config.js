@@ -10,7 +10,7 @@ window.MNB = {
   SITE_WHATSAPP: "0578638803",
 
   // رابط عدّاد الضغطات (Apps Script) — تلصقه في خطوة إعداد العدّاد
-  COUNTER_URL: "",
+  COUNTER_URL: "https://script.google.com/macros/s/AKfycbwHxoMKU_TnwGvHEev-rRgJWK_2BdMDYuMac09r2zFkyM1sh0yaBsWcimNsHooGV-Qc/exec",
 
   // معرّف ملف Google Sheets اللي فيه المشاريع (جاهز، لا تغيّره)
   SHEET_ID: "1dCz_IkShCRiIB1GuhtU3Nbv0HqernQfQuxLEsGcInU8",
