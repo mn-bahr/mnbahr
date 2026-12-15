@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>«من بحر» — روابطنا</title>
+<meta name="description" content="«من بحر»: دليل مشاريع البيوت، قريب منك. قريبًا في بحرة.">
+<meta name="theme-color" content="#0D3B66">
+<meta property="og:title" content="«من بحر» — مشاريع البيوت، قريب منك">
+<meta property="og:description" content="قريبًا في بحرة. اطلب تذكير بالإطلاق أو انضم بمشروعك المنزلي.">
+<meta property="og:image" content="https://mnbahr.com/assets/share.png">
+<meta property="og:url" content="https://mnbahr.com/links/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/drop.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --water:#CFF9FF; --wave:#9FF3FF; --wave-edge:#6CDCEB;
+  --deep:#0D3B66; --tile:#1A4B7C; --ribbon:#0A2F52;
+  --foam:#FFFFFF; --ink:#13303A; --muted:#4F6870; --wa:#167C45;
+  --hand:'Playpen Sans Arabic','IBM Plex Sans Arabic',sans-serif;
+  --text:'IBM Plex Sans Arabic',system-ui,sans-serif;
+  --out:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--deep);color:var(--water);font-family:var(--text);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%;
+  background-image:radial-gradient(120% 60% at 50% 0%,#14497C 0%,rgba(13,59,102,0) 70%);
+  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+a{color:inherit}
+main{width:100%;max-width:460px;margin:0 auto;padding:36px 16px 24px;flex:1;display:flex;flex-direction:column;align-items:center}
+:focus-visible{outline:3px solid var(--wave-edge);outline-offset:3px}
+
+.logo{width:170px;height:auto;display:block}
+.wordmark{font-family:var(--hand);font-weight:700;font-size:40px;color:var(--water);text-shadow:0 2px 0 var(--wave-edge)}
+.tag{font-family:var(--hand);font-weight:700;font-size:22px;color:var(--foam);text-align:center;margin:18px 0 6px;line-height:1.5}
+.tag span{color:var(--wave)}
+.soon{display:inline-flex;align-items:center;gap:8px;background:var(--tile);color:var(--water);font-size:14px;padding:5px 14px;border-radius:999px}
+.soon i{width:8px;height:8px;border-radius:50%;background:var(--wave);box-shadow:0 0 0 0 rgba(159,243,255,.7);animation:ping 2.4s var(--out) infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(159,243,255,.6)}80%,100%{box-shadow:0 0 0 9px rgba(159,243,255,0)}}
+
+.links{list-style:none;margin:28px 0 0;padding:0;width:100%;display:flex;flex-direction:column;gap:14px}
+.btn{display:flex;align-items:center;gap:12px;text-decoration:none;background:var(--foam);color:var(--deep);border-radius:20px;padding:14px 14px;min-height:72px;
+  border-bottom:4px solid var(--wave-edge);box-shadow:0 18px 36px -24px rgba(0,0,0,.7);
+  transition:transform .3s var(--out),box-shadow .3s var(--out),background-color .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 22px 40px -22px rgba(0,0,0,.75)}
+.btn:active{transform:translateY(1px) scale(.99);border-bottom-width:2px}
+.btn .ico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#E6F5EC;color:var(--wa)}
+.btn .ico svg{width:24px;height:24px}
+.btn .txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.btn b{font-family:var(--hand);font-weight:700;font-size:17px;line-height:1.45}
+.btn b .e{white-space:nowrap}
+.btn small{color:var(--muted);font-size:14px;line-height:1.5}
+.btn .go{flex:none;color:var(--wave-edge);width:18px;height:18px}
+/* زر «تصفّح المشاريع» (يوم الإطلاق) */
+.btn.main{background:var(--wave);border-bottom-color:var(--wave-edge)}
+.btn.main .ico{background:var(--deep);color:var(--wave)}
+.btn.main small{color:var(--tile)}
+.btn.main .go{color:var(--deep)}
+
+.ig{margin-top:26px;display:inline-flex;align-items:center;gap:8px;color:var(--water);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:999px}
+.ig:hover{background:var(--tile)}
+.ig svg{width:20px;height:20px}
+footer{text-align:center;font-size:13px;color:var(--wave-edge);padding:0 20px 22px}
+footer b{color:var(--water);font-weight:600}
+
+/* دخول لطيف */
+.in{animation:rise .7s var(--out) both}
+.links li:nth-child(1){animation-delay:.12s}.links li:nth-child(2){animation-delay:.2s}.links li:nth-child(3){animation-delay:.28s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo in" src="/assets/min-bahr-logo-light.svg" alt="من بحر" width="170" height="100"
+       onerror="this.outerHTML='<span class=wordmark>من بحر</span>'">
+  <p class="tag in">مشاريع البيوت، <span>قريب منك</span></p>
+  <span class="soon in"><i></i>قريبًا في بحرة</span>
+
+  <ul class="links">
+    <!-- ═════════ يوم الإطلاق ═════════
+         لإظهار زر «تصفّح المشاريع»: احذف كلمة  hidden  من السطر اللي تحت هذا مباشرة (مع المسافة اللي قبلها).
+         ولما يفتح الموقع غيّر «قريبًا في بحرة» فوق إلى «الحين في بحرة» إذا حبيت. -->
+    <li class="in" hidden>
+      <a class="btn main" href="https://mnbahr.com/">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg></span>
+        <span class="txt"><b>تصفّح المشاريع</b><small>صور حقيقية وتواصل مباشر على واتساب</small></span>
+        <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </a>
+    </li>
+
+    <li class="in">
+      <a class="btn" data-i="تذكير بالإطلاق" target="_blank" rel="noopener"
+         href="https://wa.me/966578638803?text=%D8%B0%D9%83%D9%91%D8%B1%D9%86%D9%8A%20%D9%84%D9%85%D8%A7%20%D9%8A%D9%81%D8%AA%D8%AD%20%C2%AB%D9%85%D9%86%20%D8%A8%D8%AD%D8%B1%C2%BB">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></span>
+        <span class="txt"><b>ذكّرني بالإطلاق 🔔</b><small>نرسل لك رسالة واتساب يوم الافتتاح</small></span>
+        <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </a>
+    </li>
+
+    <li class="in">
+      <a class="btn" data-i="انضمام مشروع" target="_blank" rel="noopener"
+         href="https://wa.me/966578638803?text=%D8%B9%D9%86%D8%AF%D9%8A%20%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%85%D9%86%D8%B2%D9%84%D9%8A%20%D9%88%D8%AD%D8%A7%D8%A8%20%D8%A3%D9%86%D8%B6%D9%85%20%D9%84%D9%80%C2%AB%D9%85%D9%86%20%D8%A8%D8%AD%D8%B1%C2%BB">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></span>
+        <span class="txt"><b>عندك مشروع منزلي؟ <span class="e">انضم لنا 🏠</span></b><small>نصوّر منتجاتك ونوصّلك بأهل منطقتك</small></span>
+        <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </a>
+    </li>
+  </ul>
+
+  <a class="ig in" href="https://instagram.com/mn.bahr" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    <span dir="ltr">@mn.bahr</span>
+  </a>
+</main>
+<footer><b>mnbahr.com</b> · من بيوت بحرة، لأهل بحرة</footer>
+
+<!-- عدّاد الضغطات: يستخدم نفس رابط العدّاد في assets/config.js. في صفحة التقرير يطلع باسم «links». -->
+<script src="/assets/config.js"></script>
+<script>
+(function () {
+  var C = window.MNB || {};
+  function track(item) {
+    try {
+      if (!C.COUNTER_URL) return;
+      if (localStorage.getItem('mnb-nocount') === '1') return;
+      var day = new Date().toISOString().slice(0, 10), k = 'mnb-c|' + day + '|links|wa|' + item;
+      if (localStorage.getItem(k)) return;
+      localStorage.setItem(k, '1');
+    } catch (e) {}
+    var body = JSON.stringify({ c: 'links', t: 'wa', i: item, a: 'links' });
+    try { if (navigator.sendBeacon && navigator.sendBeacon(C.COUNTER_URL, body)) return; } catch (e) {}
+    try { fetch(C.COUNTER_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body: body }); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-i]');
+    if (a) track(a.getAttribute('data-i'));
+  });
+})();
+</script>
+</body>
+</html>
