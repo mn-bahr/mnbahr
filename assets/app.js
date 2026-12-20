@@ -1,4 +1,4 @@
-/* «من بحر» — Phase 1 site engine. Reads businesses from Google Sheets, renders
+/* «من بحر» — Phase 1 site engine (v1.7: spelling-forgiving search + optional business logo + order link). Reads businesses from Google Sheets, renders
    the area home page and one business-page template. No build step needed. */
 (function () {
   'use strict';
@@ -80,7 +80,7 @@
   function toast(msg) { var t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 2200); }
 
   /* ---------- click counter (privacy-friendly) ----------
-     Sends only: business code, button type (wa/call), product name, area.
+     Sends only: business code, button type (wa/call/link), product or platform name, area.
      No cookies, no IP stored, no visitor ID. One count per button per browser per day. */
   function track(el) {
     try {
@@ -234,11 +234,62 @@
   function matches(b) {
     if (filter.cat && v(b, 'القسم') !== filter.cat) return false;
     if (filter.sub && types(b).indexOf(filter.sub) < 0) return false;
-    var q = filter.q.trim().toLowerCase(); if (!q) return true;
-    var hay = [v(b, 'اسم النشاط'), v(b, 'سطر تعريفي'), v(b, 'القسم'), v(b, 'النوع'), v(b, 'الحي')].concat((DATA.products[v(b, 'الرمز')] || []).map(function (p) { return v(p, 'اسم المنتج') + ' ' + v(p, 'الوصف'); })).join(' ').toLowerCase();
-    return q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+    var q = norm(filter.q); if (!q) return true;
+    var hay = norm([v(b, 'اسم النشاط'), v(b, 'سطر تعريفي'), v(b, 'القسم'), v(b, 'النوع'), v(b, 'الحي')].concat((DATA.products[v(b, 'الرمز')] || []).map(function (p) { return v(p, 'اسم المنتج') + ' ' + v(p, 'الوصف'); })).join(' '));
+    return q.split(' ').every(function (w) { return hay.indexOf(w) >= 0 || (w.length > 3 && w.indexOf('ال') === 0 && hay.indexOf(w.slice(2)) >= 0); });
+  }
+  // Search forgives small spelling differences (v1.6): أ إ آ ٱ = ا · ة = ه · ى = ي · ؤ = و · ئ = ي · no tashkeel or ـ · Arabic digits = 0-9
+  function norm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); })
+      .replace(/[،؛؟«»]/g, ' ').replace(/[^\w\u0600-\u06FF]+/g, ' ').trim();
   }
   function types(b) { return v(b, 'النوع').split(/[،,+]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+
+  /* ---------- business logo (v1.7): optional «الشعار» column in the sheet ----------
+     A file name from bahra/photos/ or a full https link. Empty = no logo, the page looks as before.
+     If the file can't load, the logo quietly hides itself. */
+  function bizLogo(b) { var f = v(b, 'الشعار') || v(b, 'شعار') || v(b, 'اللوقو') || v(b, 'لوقو'); return f ? photo(f) : ''; }
+  (function () {
+    var st = document.createElement('style');
+    st.textContent =
+      '.card .nrow{display:flex;align-items:center;gap:10px}' +
+      '.card .nrow .name{min-width:0}' +
+      '.blogo{width:36px;height:36px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--border,#D5EEF2);padding:2px;flex:none}' +
+      '.initial.haslogo{border-radius:50%;background:#fff;border:1px solid var(--border,#D5EEF2);position:relative;overflow:hidden;color:var(--deep,#0D3B66)}' +
+      '.initial.haslogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px;background:#fff;border-radius:50%}';
+    document.head.appendChild(st);
+  })();
+
+  /* ---------- order link (v1.7): optional «رابط الطلب» + «منصة الطلب» columns ----------
+     For businesses that take orders on Instagram, Jahez, HungerStation, Mrsool, a store, etc.
+     WhatsApp stays the main button when there is a number; the link then shows as a second button. */
+  var PLATFORMS = [[/(^|\.)(instagram\.com|instagr\.am)$/, 'انستقرام', 'ig'], [/jahez/, 'جاهز'], [/hungerstation/, 'هنقرستيشن'], [/mrsool/, 'مرسول'],
+    [/thechefz/, 'ذا شفز'], [/keeta/, 'كيتا'], [/tiktok/, 'تيك توك'], [/snapchat/, 'سناب شات'], [/(^|\.)(wa\.me|whatsapp\.com)$/, 'واتساب']];
+  function orderInfo(b, book) {
+    var raw = v(b, 'رابط الطلب').replace(/\s+/g, ''), plat = v(b, 'منصة الطلب'), ig = /انستقرام|إنستقرام|انستغرام|instagram/i.test(plat);
+    if (!raw) return null;
+    if (/^@/.test(raw)) { raw = 'https://instagram.com/' + raw.slice(1); ig = true; }
+    else if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
+    var host = ((raw.match(/^https?:\/\/([^\/?#:]+)/i) || [])[1] || '').toLowerCase().replace(/^www\./, '');
+    if (host.indexOf('.') < 0) return null;
+    PLATFORMS.forEach(function (x) { if (x[0].test(host)) { if (!plat) plat = x[1]; if (x[2]) ig = true; } });
+    var verb = book ? 'احجز' : 'اطلب';
+    return { url: raw, item: plat || host, where: plat ? 'صفحتهم على ' + plat : 'متجرهم', label: verb + ' من ' + (plat || 'متجرهم'),
+      icon: ig ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>'
+               : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>' };
+  }
+  (function () {
+    var st = document.createElement('style');
+    st.textContent =
+      '.btn-wa.btn-order{background:var(--deep,#0D3B66);color:#fff}' +
+      '.btn-wa.btn-order.alt{background:var(--foam,#fff);color:var(--deep,#0D3B66);border:1.5px solid var(--deep,#0D3B66)}' +
+      '.actions.alt{padding-top:0}.actions.alt .btn-wa{flex:1}' +
+      '@media (hover:hover){.btn-wa.btn-order:hover{box-shadow:0 12px 26px -12px rgba(13,59,102,.6)}}';
+    document.head.appendChild(st);
+  })();
   function renderSubchips() {
     var box = document.getElementById('subchips'); if (!box) return;
     if (!filter.cat) { box.innerHTML = ''; return; }
@@ -262,7 +313,7 @@
     var slug = v(b, 'الرمز'), mp = minPrice(slug), sample = v(b, 'الحالة') === 'مثال';
     return '<a class="card" href="#' + esc(slug) + '"><div class="ph"><img loading="lazy" src="' + esc(photo(v(b, 'صورة الغلاف'), 'صورة الغلاف', tint(v(b, 'القسم')))) + '" alt="' + esc(v(b, 'اسم النشاط')) + '">' +
       (sample ? '<span class="badge sample">صفحة مثال</span>' : '') + '</div>' +
-      '<div class="body"><span class="cat">' + esc(types(b)[0] || v(b, 'القسم')) + (v(b, 'الحي') ? ' · ' + esc(v(b, 'الحي')) : '') + '</span><span class="name">' + esc(v(b, 'اسم النشاط')) + '</span><span class="line">' + esc(v(b, 'سطر تعريفي')) + '</span>' +
+      '<div class="body"><span class="cat">' + esc(types(b)[0] || v(b, 'القسم')) + (v(b, 'الحي') ? ' · ' + esc(v(b, 'الحي')) : '') + '</span>' + (bizLogo(b) ? '<span class="nrow"><img class="blogo" loading="lazy" src="' + esc(bizLogo(b)) + '" alt="" onerror="this.remove()"><span class="name">' + esc(v(b, 'اسم النشاط')) + '</span></span>' : '<span class="name">' + esc(v(b, 'اسم النشاط')) + '</span>') + '<span class="line">' + esc(v(b, 'سطر تعريفي')) + '</span>' +
       '<div class="meta">' + (v(b, 'تاريخ الزيارة') ? '<span class="badge">' + I.drop + ' زرناهم</span>' : '<span></span>') + (mp != null ? '<span class="from">من ' + mp + ' ر.س</span>' : '') + '</div></div></a>';
   }
   function bindHome() {
@@ -304,11 +355,21 @@
     if (!gallery.length) gallery = ['', '', '', ''];
     var gLabels = ['لقطة عمل', 'تفاصيل', 'المكان والأدوات', 'التغليف'];
     var T = ' data-c="' + esc(slug) + '"' + (sample ? ' data-sample="1"' : '');
+    var ol = orderInfo(b, book);
+    // main button: WhatsApp → order link → a big Call button → (nothing yet) faded WhatsApp
+    var callMain = !wa && !ol && !!callNum;
+    function olBtn(cls) { return '<a class="' + cls + ' btn-order" data-track="link"' + T + ' data-i="' + esc(ol.item) + '" href="' + esc(ol.url) + '" target="_blank" rel="noopener">' + ol.icon + ' ' + esc(ol.label) + '</a>'; }
     function waBtn(cls, label) {
-      return wa ? '<a class="' + cls + '" data-track="wa"' + T + ' href="' + esc(wa) + '" target="_blank" rel="noopener">' + I.wa + ' ' + label + '</a>'
-                : '<span class="' + cls + '" style="opacity:.55" title="رقم الواتساب يُضاف قريبًا">' + I.wa + ' ' + label + '</span>';
+      if (wa) return '<a class="' + cls + '" data-track="wa"' + T + ' href="' + esc(wa) + '" target="_blank" rel="noopener">' + I.wa + ' ' + label + '</a>';
+      if (ol) return olBtn(cls);
+      if (callMain) return '<a class="' + cls + ' btn-order" data-track="call"' + T + ' href="tel:+' + esc(callNum) + '">' + I.call.replace('#0D3B66', 'currentColor') + ' ' + (book ? 'اتصل للحجز' : 'اتصل للطلب') + '</a>';
+      return '<span class="' + cls + '" style="opacity:.55" title="رقم الواتساب يُضاف قريبًا">' + I.wa + ' ' + label + '</span>';
     }
-    function orderLink(p) { return num ? '<a class="order" data-track="wa"' + T + ' data-i="' + esc(v(p, 'اسم المنتج')) + '" href="' + esc(waLink(num, pre + ' وأبغى: ' + v(p, 'اسم المنتج'))) + '" target="_blank" rel="noopener">' + (book ? 'احجز' : 'اطلب') + '</a>' : ''; }
+    function orderLink(p) {
+      if (num) return '<a class="order" data-track="wa"' + T + ' data-i="' + esc(v(p, 'اسم المنتج')) + '" href="' + esc(waLink(num, pre + ' وأبغى: ' + v(p, 'اسم المنتج'))) + '" target="_blank" rel="noopener">' + (book ? 'احجز' : 'اطلب') + '</a>';
+      if (ol) return '<a class="order" data-track="link"' + T + ' data-i="' + esc(ol.item) + '" href="' + esc(ol.url) + '" target="_blank" rel="noopener">' + (book ? 'احجز' : 'اطلب') + '</a>';
+      return '';
+    }
     var checks = [];
     if (visited) checks.push('زرنا مكان النشاط وصوّرنا المنتج بأنفسنا · ' + visited);
     if (v(b, 'تاريخ تأكيد الأسعار')) checks.push('الأسعار مؤكدة من صاحب النشاط بتاريخ ' + v(b, 'تاريخ تأكيد الأسعار'));
@@ -319,14 +380,15 @@
       '<div class="topbar"><div class="row"><a class="icon-btn" href="#" aria-label="رجوع للرئيسية">' + I.back + '</a><a class="logo" href="#">' + logo() + '</a>' +
         '<button class="icon-btn" type="button" id="share" aria-label="مشاركة الصفحة">' + I.share + '</button></div>' + WAVE_EDGE.replace('#F2FCFE', '#DDF7FB') + '</div>' +
       '<div class="cover"><img src="' + esc(photo(v(b, 'صورة الغلاف'), 'صورة الغلاف', tint(cat, 0))) + '" alt="' + esc(name) + '"></div>' +
-      '<div class="idcard"><div class="idrow"><div class="initial">' + esc(name.replace(/[«»(]/g, '').charAt(0)) + '</div><div><h1>' + esc(name) + '</h1><p class="sub">' + esc(types(b).length ? types(b).join(' · ') : cat) + ' · ' + esc((v(b, 'الحي') ? v(b, 'الحي') + '، ' : '') + AREA.name) + '</p></div></div>' +
+      '<div class="idcard"><div class="idrow"><div class="initial' + (bizLogo(b) ? ' haslogo' : '') + '">' + esc(name.replace(/[«»(]/g, '').charAt(0)) + (bizLogo(b) ? '<img src="' + esc(bizLogo(b)) + '" alt="شعار ' + esc(name) + '" onerror="this.parentNode.classList.remove(\'haslogo\');this.remove()">' : '') + '</div><div><h1>' + esc(name) + '</h1><p class="sub">' + esc(types(b).length ? types(b).join(' · ') : cat) + ' · ' + esc((v(b, 'الحي') ? v(b, 'الحي') + '، ' : '') + AREA.name) + '</p></div></div>' +
         '<p class="tag">' + esc(v(b, 'سطر تعريفي')) + '</p><div class="badges">' +
         (visited ? '<span class="badge">' + I.drop + ' زرناهم وصوّرناهم · ' + esc(visited) + '</span>' : '') +
         (items.length ? '<span class="badge outline">أسعار معلنة</span>' : '') +
         (v(b, 'ملاحظة') ? '<span class="badge coral">' + esc(v(b, 'ملاحظة')) + '</span>' : '') + '</div></div>' +
       '<div class="actions">' + waBtn('btn-wa', (book ? 'احجز' : 'اطلب') + ' عبر واتساب') +
-        (callNum ? '<a class="sq" data-track="call"' + T + ' href="tel:+' + esc(callNum) + '" aria-label="اتصال">' + I.call + '</a>' : '') +
+        (callNum && !callMain ? '<a class="sq" data-track="call"' + T + ' href="tel:+' + esc(callNum) + '" aria-label="اتصال">' + I.call + '</a>' : '') +
         (v(b, 'رابط الموقع') ? '<a class="sq" href="' + esc(v(b, 'رابط الموقع')) + '" target="_blank" rel="noopener" aria-label="الموقع التقريبي على الخريطة">' + I.pin + '</a>' : '') + '</div>' +
+      (wa && ol ? '<div class="actions alt">' + olBtn('btn-wa alt') + '</div>' : '') +
       (facts.length ? '<div class="facts">' + facts.map(function (f) { return '<div><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>' : '') +
       (best ? '<div class="bsec"><h2>' + (book ? 'الأكثر حجزًا' : 'الأكثر طلبًا') + '</h2>' + UNDERLINE + '<div class="featured"><div class="ph"><img src="' + esc(photo(v(best, 'الصورة'), v(best, 'اسم المنتج'), tint(cat, 1))) + '" alt="' + esc(v(best, 'اسم المنتج')) + '"></div>' +
         '<div class="in"><span class="badge coral" style="width:max-content">' + (book ? 'الأكثر حجزًا' : 'الأكثر طلبًا') + '</span><div class="top"><span class="nm">' + esc(v(best, 'اسم المنتج')) + '</span><span class="price">' + esc(price(v(best, 'السعر'))) + '</span></div>' +
@@ -338,12 +400,15 @@
               '<div class="in"><span class="nm">' + esc(v(p, 'اسم المنتج')) + '</span>' + (v(p, 'الوصف') ? '<span class="ds">' + esc(v(p, 'الوصف')) + '</span>' : '') +
               '<div class="pr"><span class="price">' + esc(price(v(p, 'السعر'))) + '</span>' + (v(p, 'الوحدة') ? '<span class="unit">' + esc(v(p, 'الوحدة')) + '</span>' : '') + (/^(موسمي|بالطلب)/.test(v(p, 'التوفر')) ? '<span class="badge coral">' + esc(v(p, 'التوفر')) + '</span>' : '') + '</div></div>' + orderLink(p) + '</div>';
           }).join('');
-        }).join('') : '<p class="note">القائمة تُضاف قريبًا. راسلهم على واتساب للأسعار.</p>') + '</div>' +
+        }).join('') : '<p class="note">القائمة تُضاف قريبًا. ' + (wa ? 'راسلهم على واتساب للأسعار.' : ol ? 'الأسعار في ' + esc(ol.where) + '.' : callNum ? 'اتصل عليهم للأسعار.' : 'تابعنا للتحديث.') + '</p>') + '</div>' +
       '<div class="bsec"><h2>' + (book ? 'كيف أحجز؟' : 'كيف أطلب؟') + '</h2><div class="how">' +
-        '<div><span class="n">1</span><span>اضغط «' + (book ? 'احجز' : 'اطلب') + ' عبر واتساب» أو زر المنتج اللي تبغاه</span></div>' +
-        '<div><span class="n">2</span><span>' + (book ? 'تتفقون على الموعد والسعر' : 'تتفقون على الكمية والموعد والسعر') + '</span></div>' +
-        '<div><span class="n">3</span><span>' + esc(v(b, 'الاستلام والتوصيل') || 'الاستلام أو التوصيل حسب الاتفاق') + '، والدفع لصاحب النشاط مباشرة</span></div></div>' +
-        '<div class="prefill">رسالة واتساب الجاهزة: «' + esc(pre) + '…»</div></div>' +
+        '<div><span class="n">1</span><span>اضغط «' + (wa || !(ol || callMain) ? (book ? 'احجز' : 'اطلب') + ' عبر واتساب' : ol ? esc(ol.label) : (book ? 'اتصل للحجز' : 'اتصل للطلب')) + '»' + (num || ol ? ' أو زر المنتج اللي تبغاه' : '') + '</span></div>' +
+        (!wa && ol
+          ? '<div><span class="n">2</span><span>تكمل ' + (book ? 'الحجز' : 'الطلب') + ' في ' + esc(ol.where) + '</span></div>' +
+            '<div><span class="n">3</span><span>' + esc(v(b, 'الاستلام والتوصيل') || 'الاستلام أو التوصيل حسب طريقتهم') + '</span></div></div>'
+          : '<div><span class="n">2</span><span>' + (book ? 'تتفقون على الموعد والسعر' : 'تتفقون على الكمية والموعد والسعر') + '</span></div>' +
+            '<div><span class="n">3</span><span>' + esc(v(b, 'الاستلام والتوصيل') || 'الاستلام أو التوصيل حسب الاتفاق') + '، والدفع لصاحب النشاط مباشرة</span></div></div>') +
+        (wa ? '<div class="prefill">رسالة واتساب الجاهزة: «' + esc(pre) + '…»</div>' : '') + '</div>' +
       '<div class="bsec"><h2>من شغلهم</h2>' + UNDERLINE + '<div class="gallery">' + gallery.slice(0, 8).map(function (g, i) { return '<div><img loading="lazy" src="' + esc(photo(g, gLabels[i % 4], tint(cat, i))) + '" alt="صورة من شغل ' + esc(name) + '"></div>'; }).join('') + '</div></div>' +
       (v(b, 'قصتنا') ? '<div class="bsec"><h2>عن النشاط</h2><div class="story"><p>' + esc(v(b, 'قصتنا')) + '</p>' + (v(b, 'توقيع القصة') ? '<p class="sign">' + esc(v(b, 'توقيع القصة')) + '</p>' : '') + '</div></div>' : '') +
       '<div class="bsec"><h2>ما تحققنا منه في «من بحر»</h2><div class="checks">' + checks.map(function (c) { return '<div>' + I.drop + '<span>' + esc(c) + '</span></div>'; }).join('') +
@@ -355,7 +420,7 @@
         '<a href="#join">أضف نشاطك</a></div>' +
       '</div>' +
       '<div class="sticky"><div class="in"><div class="lbl"><span>' + (mp != null ? 'الأسعار تبدأ من' : esc(name)) + '</span><b>' + (mp != null ? mp + ' ر.س' : esc(cat)) + '</b></div>' +
-        (callNum ? '<a class="call" data-track="call"' + T + ' href="tel:+' + esc(callNum) + '" aria-label="اتصال">' + I.call + '</a>' : '') + waBtn('btn-wa', 'واتساب') + '</div></div>';
+        (callNum && !callMain ? '<a class="call" data-track="call"' + T + ' href="tel:+' + esc(callNum) + '" aria-label="اتصال">' + I.call + '</a>' : '') + waBtn('btn-wa', 'واتساب') + '</div></div>';
     document.getElementById('share').addEventListener('click', share);
     window.scrollTo(0, 0);
     motion(app);
