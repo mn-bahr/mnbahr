@@ -1,4 +1,5 @@
-/* «من بحر» — Phase 1 site engine (v1.7: spelling-forgiving search + optional business logo + order link). Reads businesses from Google Sheets, renders
+/* «من بحر» — Phase 1 site engine (v1.8: spelling-forgiving search + optional business logo + order link
+   + preview of hidden pages (?preview) + a neat stand-in when a photo can't load). Reads businesses from Google Sheets, renders
    the area home page and one business-page template. No build step needed. */
 (function () {
   'use strict';
@@ -11,6 +12,10 @@
   var app = document.getElementById('app');
   var DATA = { biz: [], products: {}, source: '' };
   var filter = { cat: '', sub: '', q: '' };
+  // v1.8 preview: mnbahr.com/bahra/?preview#code shows hidden pages too, so the owner can check a page before publishing.
+  // Nothing is counted in preview.
+  var PREVIEW = /[?&]preview(=|&|$)/.test(location.search);
+  function isLive(b) { var st = v(b, 'الحالة'); return st !== 'مخفي' && st !== ''; }
 
   /* ---------- the hand-drawn drop from the logo (v1.4) ---------- */
   var DROP_D = 'M44.5 2C43.5 1.83 41.17 1.92 40.25 2C39.33 2.08 39.38 2.21 39 2.5C38.62 2.79 38.79 2.29 38 3.75C37.21 5.21 34.96 9.62 34.25 11.25C33.54 12.88 34.17 12.46 33.75 13.5C33.33 14.54 32.33 16.54 31.75 17.5C31.17 18.46 31.25 17.58 30.25 19.25C29.25 20.92 27.08 25.33 25.75 27.5C24.42 29.67 23.08 30.92 22.25 32.25C21.42 33.58 21.92 33.67 20.75 35.5C19.58 37.33 16.5 41.12 15.25 43.25C14 45.38 13.62 47 13.25 48.25C12.88 49.5 13.29 49.67 13 50.75C12.71 51.83 12.96 52.33 11.5 54.75C10.04 57.17 5.79 62.83 4.25 65.25C2.71 67.67 2.54 68.17 2.25 69.25C1.96 70.33 2.12 71.04 2.5 71.75C2.88 72.46 3.83 73.21 4.5 73.5C5.17 73.79 5.83 73.67 6.5 73.5C7.17 73.33 7.67 73.17 8.5 72.5C9.33 71.83 10.92 70.21 11.5 69.5C12.08 68.79 11.5 69 12 68.25C12.5 67.5 13.96 65.58 14.5 65C15.04 64.42 14.67 64.5 15.25 64.75C15.83 65 17.33 66.33 18 66.5C18.67 66.67 18.75 66.46 19.25 65.75C19.75 65.04 20.29 63.25 21 62.25C21.71 61.25 22.67 60.21 23.5 59.75C24.33 59.29 25.25 59.71 26 59.5C26.75 59.29 27.54 58.67 28 58.5C28.46 58.33 28.42 58.29 28.75 58.5C29.08 58.71 29.5 59.12 30 59.75C30.5 60.38 31.21 61.29 31.75 62.25C32.29 63.21 32.5 64.46 33.25 65.5C34 66.54 35.38 67.75 36.25 68.5C37.12 69.25 37.88 69.04 38.5 70C39.12 70.96 39.75 72.17 40 74.25C40.25 76.33 39.83 80.67 40 82.5C40.17 84.33 40.83 83.75 41 85.25C41.17 86.75 41.12 90.17 41 91.5C40.88 92.83 40.42 92.58 40.25 93.25C40.08 93.92 39.88 94.67 40 95.5C40.12 96.33 40.83 96.92 41 98.25C41.17 99.58 41.33 101.67 41 103.5C40.67 105.33 39.33 108.12 39 109.25C38.67 110.38 38.88 109.88 39 110.25C39.12 110.62 39.29 111.33 39.75 111.5C40.21 111.67 40.92 111.83 41.75 111.25C42.58 110.67 44.04 108.62 44.75 108C45.46 107.38 45.62 107.75 46 107.5C46.38 107.25 46.17 108.71 47 106.5C47.83 104.29 50.17 96.62 51 94.25C51.83 91.88 51.58 92.88 52 92.25C52.42 91.62 52.38 92.62 53.5 90.5C54.62 88.38 57.92 81.62 58.75 79.5C59.58 77.38 58.75 78.29 58.5 77.75C58.25 77.21 57.46 76.75 57.25 76.25C57.04 75.75 57.17 75.21 57.25 74.75C57.33 74.29 57.67 77.75 57.75 73.5C57.83 69.25 57.92 53.75 57.75 49.25C57.58 44.75 56.92 47.33 56.75 46.5C56.58 45.67 56.92 45.08 56.75 44.25C56.58 43.42 55.92 42.33 55.75 41.5C55.58 40.67 56.08 40.75 55.75 39.25C55.42 37.75 54.08 34 53.75 32.5C53.42 31 53.92 31.08 53.75 30.25C53.58 29.42 52.92 28.33 52.75 27.5C52.58 26.67 52.92 26.04 52.75 25.25C52.58 24.46 51.92 23.42 51.75 22.75C51.58 22.08 51.92 21.92 51.75 21.25C51.58 20.58 50.92 19.42 50.75 18.75C50.58 18.08 50.92 17.92 50.75 17.25C50.58 16.58 49.96 15.58 49.75 14.75C49.54 13.92 49.83 13.42 49.5 12.25C49.17 11.08 48.08 8.92 47.75 7.75C47.42 6.58 47.75 6.04 47.5 5.25C47.25 4.46 46.75 3.54 46.25 3C45.75 2.46 45.5 2.17 44.5 2Z ';
@@ -51,14 +56,14 @@
     if (name) return /^https?:\/\//.test(name) ? name : PHOTOS + encodeURI(name);
     return placeholder(label, tint);
   }
-  function placeholder(label, tint) {
+  function placeholder(label, tint, sub) {
     tint = tint || '#DDF7FB';
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="600" height="400" fill="' + tint + '"/>' +
       '<path d="M0 300 C 120 260, 240 340, 360 296 C 450 264, 530 300, 600 282 L600 400 L0 400Z" fill="#FFFFFF" opacity=".45"/>' +
       '<path d="M-10 300 C 120 260, 240 340, 360 296 C 450 264, 530 300, 610 282" fill="none" stroke="#9FF3FF" stroke-width="6" stroke-linecap="round"/>' +
       '<path transform="translate(279 96) scale(.75)" d="' + DROP_D + '" fill="#FFFFFF" fill-rule="evenodd" opacity=".8"/>' +
       '<text x="300" y="250" text-anchor="middle" font-family="IBM Plex Sans Arabic, Tahoma, sans-serif" font-size="26" fill="#0D3B66" direction="rtl">' + esc(label || 'صورة') + '</text>' +
-      '<text x="300" y="285" text-anchor="middle" font-family="IBM Plex Sans Arabic, Tahoma, sans-serif" font-size="18" fill="#4F6870" direction="rtl">صورة مؤقتة حتى جلسة التصوير</text></svg>';
+      '<text x="300" y="285" text-anchor="middle" font-family="IBM Plex Sans Arabic, Tahoma, sans-serif" font-size="18" fill="#4F6870" direction="rtl">' + esc(sub || 'صورة مؤقتة حتى جلسة التصوير') + '</text></svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
   var TINTS = { 'مأكولات ومشروبات': ['#DCEBCB', '#CFE3BC', '#E7F0DC'], 'مناسبات': ['#E9DDE6', '#E2D2DE', '#F0E7EE'], 'جمال وعناية': ['#E8DCC8', '#DFD0B6', '#EFE6D6'] };
@@ -86,7 +91,7 @@
     try {
       if (!C.COUNTER_URL) return;
       var code = el.getAttribute('data-c'), type = el.getAttribute('data-track'), item = el.getAttribute('data-i') || '';
-      if (!code || el.getAttribute('data-sample')) return;
+      if (!code || el.getAttribute('data-sample') || PREVIEW) return;
       if (localStorage.getItem('mnb-nocount') === '1') return;
       var day = new Date().toISOString().slice(0, 10);
       var k = 'mnb-c|' + day + '|' + code + '|' + type + '|' + item;
@@ -140,8 +145,7 @@
   function setData(d, source) {
     DATA.source = source;
     DATA.biz = (d.businesses || []).filter(function (b) {
-      var st = v(b, 'الحالة');
-      return v(b, 'الرمز') && v(b, 'اسم النشاط') && st !== 'مخفي' && st !== '' &&
+      return v(b, 'الرمز') && v(b, 'اسم النشاط') && (PREVIEW || isLive(b)) &&
         (!v(b, 'المنطقة') || v(b, 'المنطقة') === AREA.name || v(b, 'المنطقة') === AREA.id);
     }).sort(function (a, b) {
       return (yes(v(b, 'مميز')) - yes(v(a, 'مميز'))) || ((+v(a, 'الترتيب') || 999) - (+v(b, 'الترتيب') || 999));
@@ -182,7 +186,7 @@
               '<input id="q" type="search" placeholder="ماتشا، حناء، دعوات عرس…" value="' + esc(filter.q) + '" autocomplete="off">' +
               '<label class="sr" for="area">المنطقة</label><select id="area">' + areaOpts + '</select>' +
               '<button class="btn-water" type="submit">' + I.search + ' ابحث</button></form>' +
-            '<div class="trust3"><span>' + I.drop + 'زرنا كل نشاط بأنفسنا</span><span>' + I.drop + 'صور حقيقية، مو من الإنترنت</span><span>' + I.drop + 'تطلب من صاحب النشاط مباشرة</span></div>' +
+            '<div class="trust3"><span>' + I.drop + 'تعاملنا مع كل نشاط بأنفسنا</span><span>' + I.drop + 'صور حقيقية، مو من الإنترنت</span><span>' + I.drop + 'تطلب من صاحب النشاط مباشرة</span></div>' +
           '</div>' + heroCollage() + '</div></div>' + '<svg class="hero-drop" viewBox="0 0 62 114" aria-hidden="true"><use href="#mnb-drop-l"/></svg>' + WAVE_EDGE +
       '</header>' +
       '<main>' +
@@ -191,22 +195,22 @@
         (C.CATEGORIES || []).map(function (c) { return '<button type="button" class="chip" data-cat="' + esc(c.name) + '" aria-pressed="' + (filter.cat === c.name) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
         '<div class="chips subchips" id="subchips" role="group" aria-label="تصفية حسب النوع"></div>' +
         '<div class="cat-cards">' + cats + '</div></div></section>' +
-      '<section id="list" style="padding-top:8px"><div class="wrap"><div class="sec-head"><div><h2>تعرّف على أعمال ' + esc(AREA.name) + '</h2><p>كل نشاط هنا زرناه وصوّرناه بأنفسنا.</p></div></div><div id="results"></div></div></section>' +
+      '<section id="list" style="padding-top:8px"><div class="wrap"><div class="sec-head"><div><h2>تعرّف على أعمال ' + esc(AREA.name) + '</h2><p>كل نشاط هنا تعاملنا معه مباشرة وصوّرنا أعماله بأنفسنا.</p></div></div><div id="results"></div></div></section>' +
       '<section id="how"><div class="wrap"><div class="sec-head"><div><h2>ثلاث خطوات، وطلبك عندك</h2>' + UNDERLINE + '</div></div><div class="steps">' +
         step(1, 'اختر القسم أو ابحث', 'مأكولات ومشروبات، مناسبات، جمال وعناية… كل الأعمال القريبة منك في ' + AREA.name + '.') +
         step(2, 'شوف الصور والأسعار', 'صور حقيقية للمنتج نفسه، والسعر مكتوب قبل ما تسأل.') +
         step(3, 'راسلهم على واتساب', 'تتفق مع صاحب النشاط مباشرة على الطلب والاستلام والدفع.') + '</div></div></section>' +
-      '<section id="trust"><div class="wrap"><div class="trust"><div><h2>ليش تثق في «من بحر»؟<br><span>لأننا رحنا بأنفسنا.</span></h2>' +
-        '<p>«من بحر» مشروع من ' + esc(AREA.name) + '، هدفه يرجّع الحركة لأعمال بيوتنا. ما نضيف أي نشاط قبل ما نزوره ونصوّر منتجه الحقيقي ونتأكد من أسعاره.</p><p>كل طلب منك يدعم بيتًا من بيوت ' + esc(AREA.name) + '.</p></div>' +
-        '<div class="trust-items"><div><b>زيارة وتصوير</b><span>نزور النشاط ونصوّر المنتج نفسه، ونكتب تاريخ الزيارة في صفحته.</span></div><div><b>أسعار معلنة</b><span>كل صفحة فيها أسعار أو «يبدأ من»، بدون مفاجآت.</span></div><div><b>تقييمات حقيقية فقط</b><span>ما ننشر رأي إلا من طلب فعلي، ولا نكتب تقييمات من عندنا.</span></div><div><b>تبليغ بضغطة</b><span>صار شي غلط؟ بلّغنا من أي صفحة، ونتابع بأنفسنا.</span></div></div></div></div></section>' +
+      '<section id="trust"><div class="wrap"><div class="trust"><div><h2>ليش تثق في «من بحر»؟<br><span>لأننا نتعامل معهم بأنفسنا.</span></h2>' +
+        '<p>«من بحر» مشروع من ' + esc(AREA.name) + '، هدفه يرجّع الحركة لأعمال بيوتنا. ما نضيف أي نشاط قبل ما نتعامل مع صاحبه مباشرة، ونصوّر منتجه الحقيقي، وناخذ الأسعار منه.</p><p>كل طلب منك يدعم بيتًا من بيوت ' + esc(AREA.name) + '.</p></div>' +
+        '<div class="trust-items"><div><b>تعامل مباشر وتصوير</b><span>نزور صاحب النشاط أو نستلم منتجاته منه، ونصوّرها بأنفسنا، ونكتب التاريخ في صفحته.</span></div><div><b>أسعار معلنة</b><span>كل صفحة فيها أسعار أو «يبدأ من»، بدون مفاجآت.</span></div><div><b>تقييمات حقيقية فقط</b><span>ما ننشر رأي إلا من طلب فعلي، ولا نكتب تقييمات من عندنا.</span></div><div><b>تبليغ بضغطة</b><span>صار شي غلط؟ بلّغنا من أي صفحة، ونتابع بأنفسنا.</span></div></div></div></div></section>' +
       '<section id="join"><div class="wrap"><div class="join"><div><span class="badge">لأصحاب الأعمال المنزلية</span><h2>عندك مشروع من البيت؟<br>أول جلسة تصوير علينا.</h2>' +
-        '<p>نصوّر منتجاتك في بيتك بشكل احترافي، ونسوّي لك صفحة خاصة فيها صورك وأسعارك وزر واتساب. الصور تقدر تستخدمها في حساباتك بعد.</p>' +
+        '<p>نجيك ونصوّر عندك، أو نستلم منتجاتك ونصوّرها عندنا، وبعدها تاخذها أو تتركها لنا.</p><p>ونسوّي لك صفحة خاصة فيها صورك وأسعارك وزر واتساب. الصور تقدر تستخدمها في حساباتك بعد.</p>' +
         '<div class="pills"><span>صفحة باسمك</span><span>صور احترافية</span><span>زبائن من حيّك</span><span>الوجه اختياري</span></div></div>' +
         '<div>' + (wa ? '<a class="btn-wa" href="' + esc(wa) + '" target="_blank" rel="noopener">' + I.wa + ' كلّمنا على واتساب</a>' : '<a class="btn-wa" href="https://instagram.com/' + esc(C.INSTAGRAM) + '" target="_blank" rel="noopener">راسلنا على إنستقرام</a>') +
         '<p class="note">الأماكن محدودة في الدفعة الأولى.</p></div></div></div></section>' +
       '<section><div class="wrap"><div class="sec-head"><h2>أسئلة تتكرر</h2></div><div class="faq">' +
         faq('أدفع لـ«من بحر» ولا لصاحب النشاط؟', 'لصاحب النشاط مباشرة. «من بحر» ما ياخذ منك أي مبلغ.') +
-        faq('هل الصور حقيقية؟', 'نعم. صوّرناها في مكان النشاط، لنفس المنتج اللي بتطلبه.') +
+        faq('هل الصور حقيقية؟', 'نعم. صوّرناها بأنفسنا، لمنتجات صاحب النشاط نفسه.') +
         faq('أنا صاحبة نشاط، لازم يظهر وجهي؟', 'لا. نصوّر المنتج واليدين فقط، ونكتب الاسم أو الكنية اللي تختارينها.') +
         faq('هل تجمعون بياناتي؟', 'لا. ما نستخدم كوكيز ولا نعرف مين أنت. نعدّ بس كم مرة انضغط زر واتساب أو الاتصال في كل صفحة، عشان نوري صاحب النشاط إن الموقع يجيب له زبائن.') +
       '</div></div></section></main>' + footer();
@@ -312,9 +316,9 @@
   function card(b) {
     var slug = v(b, 'الرمز'), mp = minPrice(slug), sample = v(b, 'الحالة') === 'مثال';
     return '<a class="card" href="#' + esc(slug) + '"><div class="ph"><img loading="lazy" src="' + esc(photo(v(b, 'صورة الغلاف'), 'صورة الغلاف', tint(v(b, 'القسم')))) + '" alt="' + esc(v(b, 'اسم النشاط')) + '">' +
-      (sample ? '<span class="badge sample">صفحة مثال</span>' : '') + '</div>' +
+      (sample ? '<span class="badge sample">صفحة مثال</span>' : !isLive(b) ? '<span class="badge sample">مخفي · معاينة</span>' : '') + '</div>' +
       '<div class="body"><span class="cat">' + esc(types(b)[0] || v(b, 'القسم')) + (v(b, 'الحي') ? ' · ' + esc(v(b, 'الحي')) : '') + '</span>' + (bizLogo(b) ? '<span class="nrow"><img class="blogo" loading="lazy" src="' + esc(bizLogo(b)) + '" alt="" onerror="this.remove()"><span class="name">' + esc(v(b, 'اسم النشاط')) + '</span></span>' : '<span class="name">' + esc(v(b, 'اسم النشاط')) + '</span>') + '<span class="line">' + esc(v(b, 'سطر تعريفي')) + '</span>' +
-      '<div class="meta">' + (v(b, 'تاريخ الزيارة') ? '<span class="badge">' + I.drop + ' زرناهم</span>' : '<span></span>') + (mp != null ? '<span class="from">من ' + mp + ' ر.س</span>' : '') + '</div></div></a>';
+      '<div class="meta">' + (v(b, 'تاريخ الزيارة') ? '<span class="badge">' + I.drop + ' تعاملنا معهم</span>' : '<span></span>') + (mp != null ? '<span class="from">من ' + mp + ' ر.س</span>' : '') + '</div></div></a>';
   }
   function bindHome() {
     app.querySelectorAll('[data-cat]').forEach(function (btn) {
@@ -371,18 +375,20 @@
       return '';
     }
     var checks = [];
-    if (visited) checks.push('زرنا مكان النشاط وصوّرنا المنتج بأنفسنا · ' + visited);
+    if (visited) checks.push('تعاملنا مع صاحب النشاط مباشرة وصوّرنا أعماله بأنفسنا · ' + visited);
     if (v(b, 'تاريخ تأكيد الأسعار')) checks.push('الأسعار مؤكدة من صاحب النشاط بتاريخ ' + v(b, 'تاريخ تأكيد الأسعار'));
-    if (!checks.length) checks.push(sample ? 'هذه صفحة مثال: الصور والأسعار للتوضيح فقط' : 'الزيارة والتصوير قريبًا');
+    if (!checks.length) checks.push(sample ? 'هذه صفحة مثال: الصور والأسعار للتوضيح فقط' : 'التصوير قريبًا');
 
     app.innerHTML = (sample ? '<div class="banner">صفحة مثال: الصور والأسعار للتوضيح، وتُستبدل بعد جلسة التصوير الحقيقية.</div>' : '') +
+      (PREVIEW && !isLive(b) ? '<div class="banner">معاينة: هذي الصفحة مخفية عن الناس. عشان تظهر، اكتب «منشور» في خانة «الحالة» في الشيت.</div>' : '') +
+      (PREVIEW && isLive(b) ? '<div class="banner">وضع المعاينة: الضغطات هنا ما تنحسب في التقرير.</div>' : '') +
       '<div class="biz">' +
       '<div class="topbar"><div class="row"><a class="icon-btn" href="#" aria-label="رجوع للرئيسية">' + I.back + '</a><a class="logo" href="#">' + logo() + '</a>' +
         '<button class="icon-btn" type="button" id="share" aria-label="مشاركة الصفحة">' + I.share + '</button></div>' + WAVE_EDGE.replace('#F2FCFE', '#DDF7FB') + '</div>' +
       '<div class="cover"><img src="' + esc(photo(v(b, 'صورة الغلاف'), 'صورة الغلاف', tint(cat, 0))) + '" alt="' + esc(name) + '"></div>' +
       '<div class="idcard"><div class="idrow"><div class="initial' + (bizLogo(b) ? ' haslogo' : '') + '">' + esc(name.replace(/[«»(]/g, '').charAt(0)) + (bizLogo(b) ? '<img src="' + esc(bizLogo(b)) + '" alt="شعار ' + esc(name) + '" onerror="this.parentNode.classList.remove(\'haslogo\');this.remove()">' : '') + '</div><div><h1>' + esc(name) + '</h1><p class="sub">' + esc(types(b).length ? types(b).join(' · ') : cat) + ' · ' + esc((v(b, 'الحي') ? v(b, 'الحي') + '، ' : '') + AREA.name) + '</p></div></div>' +
         '<p class="tag">' + esc(v(b, 'سطر تعريفي')) + '</p><div class="badges">' +
-        (visited ? '<span class="badge">' + I.drop + ' زرناهم وصوّرناهم · ' + esc(visited) + '</span>' : '') +
+        (visited ? '<span class="badge">' + I.drop + ' تعاملنا معهم وصوّرنا أعمالهم · ' + esc(visited) + '</span>' : '') +
         (items.length ? '<span class="badge outline">أسعار معلنة</span>' : '') +
         (v(b, 'ملاحظة') ? '<span class="badge coral">' + esc(v(b, 'ملاحظة')) + '</span>' : '') + '</div></div>' +
       '<div class="actions">' + waBtn('btn-wa', (book ? 'احجز' : 'اطلب') + ' عبر واتساب') +
@@ -415,7 +421,7 @@
         (C.SHOW_LICENSE && v(b, 'الترخيص') ? '<div>' + I.drop + '<span>' + esc(v(b, 'الترخيص')) + '</span></div>' : '') +
         '<p>التقييمات تظهر هنا بعد أول طلبات موثّقة عن طريق «من بحر». ما ننشر آراء غير حقيقية.</p></div></div>' +
       (v(b, 'إنستقرام') ? '<div class="bsec" style="text-align:center"><a href="https://instagram.com/' + esc(v(b, 'إنستقرام').replace(/^@/, '')) + '" target="_blank" rel="noopener">حسابهم في إنستقرام <span dir="ltr">@' + esc(v(b, 'إنستقرام').replace(/^@/, '')) + '</span></a></div>' : '') +
-      '<div class="bfoot"><p>صفحة على <b>«من بحر»</b>، نزور كل نشاط بأنفسنا · <span dir="ltr">@' + esc(C.INSTAGRAM) + '</span></p>' +
+      '<div class="bfoot"><p>صفحة على <b>«من بحر»</b>، نتعامل مع كل نشاط بأنفسنا · <span dir="ltr">@' + esc(C.INSTAGRAM) + '</span></p>' +
         (siteWa('x') ? '<a href="' + esc(siteWa('بلاغ عن صفحة: ' + name + ' — ' + location.href)) + '" target="_blank" rel="noopener">بلّغ عن مشكلة (واتساب «من بحر»)</a>' : '') +
         '<a href="#join">أضف نشاطك</a></div>' +
       '</div>' +
@@ -462,6 +468,20 @@
     w.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (e.clientX - r.left - size / 2) + 'px;top:' + (e.clientY - r.top - size / 2) + 'px';
     el.appendChild(w); setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 750);
   }, { passive: true });
+
+  /* ---------- a photo that can't load (v1.8) ----------
+     Wrong file name, file not uploaded yet, or a dead link: show the soft drop picture instead of a broken-image icon.
+     In preview the picture also names the missing file, so the owner sees what to fix. Logos keep their own rule (they just hide). */
+  document.addEventListener('error', function (e) {
+    var im = e.target;
+    if (!im || im.tagName !== 'IMG' || im.getAttribute('data-fb') || !app.contains(im)) return;
+    if (im.classList.contains('blogo') || im.closest('.initial') || im.closest('.logo')) return;
+    var src = im.getAttribute('src') || '';
+    if (src.indexOf('data:') === 0) return;
+    im.setAttribute('data-fb', '1');
+    var file = decodeURIComponent(src.split('/').pop().split('?')[0] || '');
+    im.src = PREVIEW ? placeholder('⚠ الصورة ما انفتحت', '#F8E3D9', file) : placeholder(im.alt && im.alt.length < 22 ? im.alt : 'صورة', '#DDF7FB', 'الصورة تُضاف قريبًا');
+  }, true);
 
   /* ---------- router ---------- */
   function route() {

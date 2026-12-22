@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>أدوات «من بحر»</title>
+<link rel="icon" href="../assets/drop.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+ body{padding-bottom:60px}
+ .t-top{background:var(--deep);color:var(--water)}
+ .t-top .in{max-width:760px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .t-top img{width:112px}
+ .t-top b{font-family:var(--hand);font-size:18px}
+ .t-main{max-width:760px;margin:0 auto;padding:18px 14px;display:flex;flex-direction:column;gap:14px}
+ .t-panel{background:var(--foam);border:1px solid var(--border);border-radius:22px;padding:18px}
+ .t-panel h2{color:var(--deep);font-family:var(--hand);font-size:21px;margin-bottom:4px}
+ .t-panel h3{color:var(--deep);font-size:17px;margin:14px 0 6px}
+ .t-muted{color:var(--muted);font-size:14px}
+ .t-tabs{display:flex;gap:8px;flex-wrap:wrap}
+ .t-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+ .t-sum div{background:var(--shallows);border:1px solid var(--border);border-radius:16px;padding:10px 12px}
+ .t-sum span{display:block;color:var(--muted);font-size:13px}
+ .t-sum b{font-family:var(--hand);font-size:26px;color:var(--deep)}
+ .t-biz{border:1px solid var(--border);border-radius:20px;padding:14px 16px;background:var(--foam)}
+ .t-biz.bad{border-color:#E9B4A2}
+ .t-biz .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+ .t-biz .hd b{color:var(--deep);font-size:17px}
+ .t-biz .hd code{direction:ltr;unicode-bidi:isolate;color:var(--muted);font-size:13px}
+ .t-pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--tint);color:var(--deep);white-space:nowrap}
+ .t-pill.off{background:#EEF2F3;color:var(--muted)}
+ .t-pill.ex{background:var(--coral-tint);color:var(--coral-text)}
+ .t-links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:6px}
+ .t-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+ .t-list li{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.6}
+ .t-list li i{font-style:normal;flex:none;width:22px;height:22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-top:2px}
+ .t-list .x i{background:var(--coral-tint);color:var(--coral-text)}
+ .t-list .w i{background:#FBF0D2;color:#7A5A00}
+ .t-list .ok i{background:#DDF3E6;color:var(--wa)}
+ .t-pick code{white-space:nowrap}
+ .t-list code,.t-out code,.t-pick code{direction:ltr;unicode-bidi:isolate;background:var(--shallows);border-radius:6px;padding:0 5px;font-size:13px}
+ .t-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+ .t-row select,.t-row input[type=text]{flex:1;min-width:180px;font:inherit;border:1.5px solid var(--border);border-radius:14px;padding:10px 12px;min-height:48px;background:var(--foam);color:var(--ink)}
+ .t-pick{border:1.5px dashed var(--wave-edge);border-radius:18px;padding:12px 14px;background:var(--shallows);display:flex;flex-direction:column;gap:8px;margin-top:10px}
+ .t-pick .lbl{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+ .t-pick .lbl b{color:var(--deep)}
+ .t-pick label.btn-water{min-height:40px;padding:6px 14px;font-size:14px}
+ .t-pick input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+ .t-imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+ .t-img{background:var(--foam);border:1px solid var(--border);border-radius:14px;overflow:hidden;font-size:12px}
+ .t-img img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--tint)}
+ .t-img div{padding:5px 7px;direction:ltr;text-align:left;word-break:break-all}
+ .t-img small{display:block;color:var(--muted)}
+ .t-img a{display:block;text-align:center;padding:4px;border-top:1px solid var(--border);font-weight:600;direction:rtl}
+ .t-out{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+ .t-out div{display:flex;gap:8px;align-items:center;border:1px solid var(--border);border-radius:14px;padding:8px 10px;background:var(--shallows)}
+ .t-out span{flex:none;color:var(--muted);font-size:13px;min-width:92px}
+ .t-out code{flex:1;overflow-wrap:anywhere;background:none;padding:0}
+ .t-copy{border:1.5px solid var(--deep);background:var(--foam);color:var(--deep);border-radius:10px;padding:3px 10px;font-weight:700;font-size:13px;cursor:pointer;flex:none}
+ .t-steps{margin:8px 0 0;padding-inline-start:22px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+ .t-err{color:var(--coral-text);font-weight:600}
+ [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="t-top"><div class="in"><a class="logo" href="../"><img src="../assets/min-bahr-logo-light.svg" alt="من بحر"></a><b>أدوات إدارة الموقع</b></div></header>
+<main class="t-main">
+  <div class="t-tabs" role="tablist">
+    <button class="chip" type="button" data-tab="check" aria-pressed="true">فحص الشيت</button>
+    <button class="chip" type="button" data-tab="photos" aria-pressed="false">تجهيز الصور</button>
+  </div>
+  <section id="tab-check"></section>
+  <section id="tab-photos" hidden></section>
+</main>
+<script src="../assets/config.js"></script>
+<script>
+/* «من بحر» — owner tools (v1.8). Nothing here changes the sheet or the site; it only reads and checks.
+   1) فحص الشيت: reads the public sheet the same way the site does and lists, in plain words, what is missing or wrong.
+   2) تجهيز الصور: resizes photos in the browser (nothing is uploaded), names them correctly, removes the hidden
+      location data that phones put inside photos, and gives the exact names to paste in the sheet. */
+(function () {
+  'use strict';
+  var C = window.MNB || {};
+  var AREA = (C.AREAS || [])[0] || { id: 'bahra', name: 'بحرة' };
+  var REPO = 'mn-bahr/mnbahr';            // the public GitHub repo of the site, used only to list photo file names
+  var PHOTO_DIR = '../' + AREA.id + '/photos/';
+  var STATUSES = ['منشور', 'مثال', 'مخفي'];
+  var DATA = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function v(o, k) { return (o && o[k] != null) ? String(o[k]).trim() : ''; }
+  function westernDigits(s) { return String(s).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }); }
+  function yes(s) { return /^(نعم|yes|y|1|true|✓)$/i.test(String(s).trim()); }
+  function waNumber(raw) {
+    var d = westernDigits(raw || '').replace(/\D/g, '');
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (d.indexOf('05') === 0 && d.length === 10) d = '966' + d.slice(1);
+    else if (d.indexOf('5') === 0 && d.length === 9) d = '966' + d;
+    return /^9665\d{8}$/.test(d) ? d : (d.length >= 11 ? d : '');
+  }
+  function list(s) { return String(s || '').split(/[،,\n]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function kb(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function parseCSV(text) {
+    var rows = [], row = [], cell = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    var head = (rows.shift() || []).map(function (h) { return h.trim(); });
+    return rows.filter(function (r) { return r.join('').trim(); }).map(function (r, n) {
+      var o = { _row: n + 2 }; head.forEach(function (h, j) { o[h] = (r[j] || '').trim(); }); return o;
+    });
+  }
+  function sheetURL(name) { return 'https://docs.google.com/spreadsheets/d/' + C.SHEET_ID + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(name) + '&t=' + Date.now(); }
+  function loadSheet() {
+    function txt(r) { if (!r.ok) throw new Error(r.status); return r.text(); }
+    return Promise.all([fetch(sheetURL('المشاريع')).then(txt), fetch(sheetURL('المنتجات')).then(txt)]).then(function (r) {
+      DATA = { biz: parseCSV(r[0]), products: parseCSV(r[1]) };
+      return DATA;
+    });
+  }
+
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      document.getElementById('tab-check').hidden = b.getAttribute('data-tab') !== 'check';
+      document.getElementById('tab-photos').hidden = b.getAttribute('data-tab') !== 'photos';
+      if (b.getAttribute('data-tab') === 'photos') renderPhotos();
+    });
+  });
+
+  /* =====================================================================
+     1) فحص الشيت
+     ===================================================================== */
+  var checkBox = document.getElementById('tab-check');
+  var FILES = null; // { name: size } from GitHub, or null when the list can't be read
+
+  function loadFileList() {
+    return fetch('https://api.github.com/repos/' + REPO + '/contents/' + AREA.id + '/photos')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (arr) { FILES = {}; arr.forEach(function (f) { if (f.type === 'file') FILES[f.name] = f.size; }); })
+      .catch(function () { FILES = null; });
+  }
+
+  function runCheck() {
+    checkBox.innerHTML = '<div class="t-panel"><h2>فحص الشيت</h2><p class="t-muted">جاري قراءة الشيت…</p></div>';
+    Promise.all([loadSheet(), loadFileList()]).then(renderCheck).catch(function () {
+      checkBox.innerHTML = '<div class="t-panel"><h2>فحص الشيت</h2><p class="t-err">ما قدرت أقرأ الشيت الآن. تأكد من الإنترنت وحدّث الصفحة.</p></div>';
+    });
+  }
+
+  function renderCheck() {
+    var biz = DATA.biz, prods = DATA.products;
+    var codes = {}, codeCount = {};
+    biz.forEach(function (b) { var c = v(b, 'الرمز').toLowerCase(); if (c) { codeCount[c] = (codeCount[c] || 0) + 1; codes[c] = b; } });
+    var byCode = {};
+    prods.forEach(function (p) { var k = v(p, 'رمز النشاط').toLowerCase(); (byCode[k] = byCode[k] || []).push(p); });
+    var catNames = (C.CATEGORIES || []).map(function (c) { return c.name; });
+    var photoJobs = []; // [li element id, file name]
+    var uid = 0;
+    var totals = { live: 0, hidden: 0, x: 0, w: 0 };
+
+    function photoItem(name, where) {
+      if (!name) return '';
+      var id = 'ph' + (uid++);
+      photoJobs.push([id, name, where]);
+      return '<li class="ok" id="' + id + '"><i>…</i><span>' + esc(where) + ': جاري فحص <code>' + esc(name) + '</code></span></li>';
+    }
+
+    var cards = biz.map(function (b) {
+      var x = [], w = [], phs = '';
+      var code = v(b, 'الرمز'), lc = code.toLowerCase(), name = v(b, 'اسم النشاط'), st = v(b, 'الحالة');
+      var live = st !== 'مخفي' && st !== '';
+      var mine = byCode[lc] || [];
+      if (!code) x.push('خانة «الرمز» فاضية، فالصفحة ما تظهر أبدًا.');
+      else if (!/^[a-z0-9-]+$/.test(code)) x.push('«الرمز» لازم يكون حروف إنجليزية صغيرة وأرقام و - بس، بدون مسافات. مثال: <code>umsara-sweets</code>');
+      if (lc && codeCount[lc] > 1) x.push('نفس الرمز <code>' + esc(code) + '</code> مكتوب في أكثر من صف. كل نشاط له رمز خاص فيه.');
+      if (!name) x.push('خانة «اسم النشاط» فاضية، فالصفحة ما تظهر.');
+      if (!st) w.push('خانة «الحالة» فاضية، فالصفحة مخفية. اكتب «منشور» لما تجهز.');
+      else if (STATUSES.indexOf(st) < 0) w.push('«الحالة» مكتوبة «' + esc(st) + '». المعروف: منشور، مثال، مخفي. الصفحة الحين ظاهرة للناس.');
+      var cat = v(b, 'القسم');
+      if (!cat) w.push('خانة «القسم» فاضية، فالنشاط ما يظهر تحت أي قسم.');
+      else if (catNames.indexOf(cat) < 0) w.push('«القسم» مكتوب «' + esc(cat) + '» وهو مو واحد من الأقسام الثلاثة (' + catNames.map(esc).join('، ') + '). اختره من القائمة.');
+      var area = v(b, 'المنطقة');
+      if (area && area !== AREA.name && area !== AREA.id) x.push('«المنطقة» مكتوبة «' + esc(area) + '»، فالنشاط ما يظهر في صفحة ' + esc(AREA.name) + '.');
+      if (!v(b, 'سطر تعريفي')) w.push('خانة «سطر تعريفي» فاضية: جملة قصيرة تحت الاسم تفرق كثير.');
+      var waRaw = v(b, 'واتساب'), wa = waNumber(waRaw), call = waNumber(v(b, 'رقم الاتصال'));
+      if (waRaw && !wa) x.push('رقم الواتساب «' + esc(waRaw) + '» ما يشبه رقم جوال. اكتبه مثل: 0551234567');
+      if (v(b, 'رقم الاتصال') && !call) x.push('«رقم الاتصال» ما يشبه رقم جوال.');
+      var ol = v(b, 'رابط الطلب').replace(/\s+/g, '');
+      if (ol && !/^@/.test(ol) && !/\./.test(ol)) x.push('«رابط الطلب» ما يشبه رابط. اكتب الرابط كامل أو @اسم_الحساب لإنستقرام.');
+      if (!wa && !call && !ol && st !== 'مثال') (live ? x : w).push('ما فيه واتساب ولا رقم اتصال ولا رابط طلب، فزر الطلب ما يشتغل.');
+      if (!v(b, 'صورة الغلاف')) w.push('ما فيه «صورة الغلاف»، فتظهر صورة مؤقتة.');
+      var gal = list(v(b, 'صور المعرض'));
+      if (!gal.length) w.push('«صور المعرض» فاضية (الأفضل 4 إلى 8 صور).');
+      else if (gal.length < 4) w.push('«صور المعرض» فيها ' + gal.length + ' بس. الأفضل 4 إلى 8.');
+      else if (gal.length > 8) w.push('«صور المعرض» فيها ' + gal.length + '. الموقع يعرض أول 8 بس.');
+      if (st === 'منشور' && !v(b, 'تاريخ الزيارة')) w.push('«تاريخ الزيارة» فاضي، فما تظهر شارة «تعاملنا معهم». اكتب فيه تاريخ التصوير، سواء زرتهم أو استلمت المنتجات.');
+      var map = v(b, 'رابط الموقع');
+      if (map && !/^https:\/\//.test(map)) w.push('«رابط الموقع» لازم يبدأ بـ https://');
+      if (!mine.length) w.push('ما له ولا منتج في صفحة «المنتجات»، فتظهر «القائمة تُضاف قريبًا».');
+      var best = mine.filter(function (p) { return yes(v(p, 'الأكثر طلبًا')); });
+      if (best.length > 1) w.push('فيه ' + best.length + ' منتجات «الأكثر طلبًا». يظهر الأول بس (' + esc(v(best[0], 'اسم المنتج')) + '). خلّه واحد.');
+      mine.forEach(function (p) {
+        var pn = v(p, 'اسم المنتج');
+        if (!pn) x.push('صف ' + p._row + ' في «المنتجات»: «اسم المنتج» فاضي، فما يظهر.');
+        else if (!v(p, 'السعر')) w.push('«' + esc(pn) + '» بدون سعر، فيظهر «السعر عند الطلب».');
+      });
+      phs += photoItem(v(b, 'صورة الغلاف'), 'الغلاف');
+      gal.forEach(function (g, i) { phs += photoItem(g, 'المعرض ' + (i + 1)); });
+      phs += photoItem(v(b, 'الشعار') || v(b, 'شعار') || v(b, 'اللوقو') || v(b, 'لوقو'), 'الشعار');
+      mine.forEach(function (p) { phs += photoItem(v(p, 'الصورة'), 'صورة «' + v(p, 'اسم المنتج') + '»'); });
+
+      live = live && !!code && !!name && !(area && area !== AREA.name && area !== AREA.id);
+      if (live) totals.live++; else totals.hidden++;
+      totals.x += x.length; totals.w += w.length;
+      var pill = st === 'مثال' ? '<span class="t-pill ex">مثال</span>' : live ? '<span class="t-pill">ظاهر للناس</span>' : '<span class="t-pill off">مخفي</span>';
+      var links = code ? '<div class="t-links">' + (live ? '<a href="../' + AREA.id + '/#' + encodeURIComponent(code) + '" target="_blank" rel="noopener">افتح الصفحة</a>' : '') +
+        '<a href="../' + AREA.id + '/?preview#' + encodeURIComponent(code) + '" target="_blank" rel="noopener">معاينة' + (live ? '' : ' (قبل النشر)') + '</a></div>' : '';
+      var items = x.map(function (t) { return '<li class="x"><i>✕</i><span>' + t + '</span></li>'; }).join('') +
+        w.map(function (t) { return '<li class="w"><i>!</i><span>' + t + '</span></li>'; }).join('') +
+        (!x.length && !w.length ? '<li class="ok"><i>✓</i><span>البيانات كاملة.</span></li>' : '') + phs;
+      return '<div class="t-biz' + (x.length ? ' bad' : '') + '"><div class="hd"><b>' + esc(name || '(بدون اسم)') + ' <code>' + esc(code) + '</code></b>' + pill + '</div>' + links +
+        '<ul class="t-list">' + items + '</ul></div>';
+    });
+
+    var orphans = [];
+    prods.forEach(function (p) {
+      var k = v(p, 'رمز النشاط');
+      if (!k) { if (v(p, 'اسم المنتج')) orphans.push('صف ' + p._row + ': «' + esc(v(p, 'اسم المنتج')) + '» بدون «رمز النشاط»، فما يظهر في أي صفحة.'); }
+      else if (!codes[k.toLowerCase()]) orphans.push('صف ' + p._row + ': «رمز النشاط» <code>' + esc(k) + '</code> مو موجود في صفحة «المشاريع». تأكد من الكتابة حرف بحرف.');
+    });
+    totals.x += orphans.length;
+
+    checkBox.innerHTML =
+      '<div class="t-panel"><h2>فحص الشيت</h2><p class="t-muted">بعد أي تعديل في الشيت افتح هذي الصفحة. الأحمر لازم يتصلح، والأصفر الأفضل يتصلح. التعديل يوصل للموقع خلال دقائق.</p>' +
+        '<div class="t-sum"><div><span>ظاهر للناس</span><b>' + totals.live + '</b></div><div><span>مخفي</span><b>' + totals.hidden + '</b></div>' +
+        '<div><span>لازم يتصلح</span><b style="color:var(--coral-text)">' + totals.x + '</b></div><div><span>الأفضل يتصلح</span><b>' + totals.w + '</b></div></div>' +
+        '<div class="t-row" style="margin-top:12px"><button class="btn-water" type="button" id="again">افحص من جديد</button>' +
+        (FILES ? '' : '<span class="t-muted">ما قدرت أقرأ قائمة الصور من GitHub، فأفحص كل صورة لحالها.</span>') + '</div></div>' +
+      (orphans.length ? '<div class="t-biz bad"><div class="hd"><b>صفحة «المنتجات»</b></div><ul class="t-list">' + orphans.map(function (t) { return '<li class="x"><i>✕</i><span>' + t + '</span></li>'; }).join('') + '</ul></div>' : '') +
+      cards.join('');
+    document.getElementById('again').addEventListener('click', runCheck);
+    photoJobs.forEach(function (j) { checkPhoto(j[0], j[1], j[2]); });
+  }
+
+  function setPhoto(id, cls, icon, html) {
+    var li = document.getElementById(id); if (!li) return;
+    li.className = cls; li.innerHTML = '<i>' + icon + '</i><span>' + html + '</span>';
+  }
+  function near(name) {
+    if (!FILES) return '';
+    var low = name.toLowerCase().replace(/\s+/g, ''), hit = Object.keys(FILES).filter(function (f) { return f.toLowerCase().replace(/\s+/g, '') === low; })[0];
+    return hit ? ' الملف الموجود اسمه <code>' + esc(hit) + '</code> (الحروف الكبيرة والصغيرة تفرق). انسخ الاسم هذا للشيت.' : '';
+  }
+  function checkPhoto(id, name, where) {
+    var label = esc(where) + ': <code>' + esc(name) + '</code>';
+    if (/^https?:\/\//i.test(name)) {
+      var im = new Image();
+      im.onload = function () { setPhoto(id, 'ok', '✓', label + ' تنفتح.'); };
+      im.onerror = function () { setPhoto(id, 'x', '✕', label + ' الرابط ما ينفتح كصورة.'); };
+      im.src = name; return;
+    }
+    function result(found, size) {
+      if (!found) return setPhoto(id, 'x', '✕', label + ' مو موجودة في مجلد <code>' + AREA.id + '/photos</code> في GitHub.' + (near(name) || ' ارفعها، أو صحّح الاسم في الشيت.'));
+      if (size > 900 * 1024) return setPhoto(id, 'w', '!', label + ' حجمها <bdi dir="ltr">' + kb(size) + '</bdi>، ثقيلة وتبطّئ الصفحة. مرّرها على «تجهيز الصور» وارفعها من جديد.');
+      setPhoto(id, 'ok', '✓', label + ' موجودة' + (size ? ' (<bdi dir="ltr">' + kb(size) + '</bdi>)' : '') + '.');
+    }
+    if (FILES) return result(FILES.hasOwnProperty(name), FILES[name]);
+    fetch(PHOTO_DIR + encodeURI(name), { method: 'HEAD', cache: 'no-store' })
+      .then(function (r) { result(r.ok, +(r.headers.get('content-length') || 0)); })
+      .catch(function () { setPhoto(id, 'w', '!', label + ' ما قدرت أفحصها الآن.'); });
+  }
+
+  /* =====================================================================
+     2) تجهيز الصور
+     ===================================================================== */
+  var photosBox = document.getElementById('tab-photos');
+  var OUT = []; // { slot, name, blob, url, before }
+  var SIZES = { cover: 2000, gallery: 1600, product: 1600, logo: 600 };
+  var ph = { code: '' };
+
+  function slug(s) { return String(s || '').toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''); }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36).slice(0, 5); }
+
+  function renderPhotos() {
+    if (!DATA) { photosBox.innerHTML = '<div class="t-panel"><p class="t-muted">جاري قراءة الشيت…</p></div>'; loadSheet().then(renderPhotos, function () { photosBox.innerHTML = '<div class="t-panel"><p class="t-err">ما قدرت أقرأ الشيت. حدّث الصفحة.</p></div>'; }); return; }
+    var opts = DATA.biz.filter(function (b) { return v(b, 'الرمز'); }).map(function (b) {
+      var c = v(b, 'الرمز'); return '<option value="' + esc(c) + '"' + (c === ph.code ? ' selected' : '') + '>' + esc(v(b, 'اسم النشاط') || c) + ' (' + esc(c) + ')</option>';
+    }).join('');
+    photosBox.innerHTML =
+      '<div class="t-panel"><h2>تجهيز الصور</h2>' +
+        '<p class="t-muted">اختر صور النشاط من جوالك أو جهازك، والأداة تصغّر حجمها بدون ما تخرب جودتها، وتسمّيها صح، وتشيل موقع التصوير المخفي داخل الصورة (عشان ما يبان مكان البيت). الصور ما تنرفع لأي مكان من هنا.</p>' +
+        '<h3>1. اختر النشاط</h3><div class="t-row"><select id="pcode"><option value="">— اختر من الشيت —</option>' + opts + '</select>' +
+        '<input type="text" id="pnew" dir="ltr" placeholder="أو اكتب رمز جديد: umsara" value=""></div>' +
+        '<div id="pbody"></div></div>';
+    document.getElementById('pcode').addEventListener('change', function (e) { ph.code = e.target.value; document.getElementById('pnew').value = ''; resetOut(); drawBody(); });
+    document.getElementById('pnew').addEventListener('input', function (e) { ph.code = slug(e.target.value); document.getElementById('pcode').value = ''; resetOut(); drawBody(); });
+    drawBody();
+  }
+  function resetOut() { OUT.forEach(function (o) { URL.revokeObjectURL(o.url); }); OUT = []; }
+
+  function picker(slot, title, hint, multiple, extra) {
+    return '<div class="t-pick" data-slot="' + esc(slot) + '"' + (extra || '') + '><div class="lbl"><div><b>' + esc(title) + '</b><div class="t-muted">' + hint + '</div></div>' +
+      '<label class="btn-water">اختر ' + (multiple ? 'الصور' : 'صورة') + '<input type="file" accept="image/*"' + (multiple ? ' multiple' : '') + '></label></div><div class="t-imgs"></div></div>';
+  }
+  function drawBody() {
+    var body = document.getElementById('pbody'); if (!body) return;
+    var code = ph.code;
+    if (!code) { body.innerHTML = ''; return; }
+    var prods = DATA.products.filter(function (p) { return v(p, 'رمز النشاط').toLowerCase() === code.toLowerCase() && v(p, 'اسم المنتج'); });
+    body.innerHTML =
+      '<h3>2. اختر الصور</h3>' +
+      picker('cover', 'صورة الغلاف', 'صورة وحدة، أجمل صورة للنشاط. تصير <code>' + esc(code) + '-cover.jpg</code>', false) +
+      picker('gallery', 'صور المعرض', 'من 4 إلى 8 صور، بالترتيب اللي تبغاه. تصير <code>' + esc(code) + '-1.jpg</code> و <code>' + esc(code) + '-2.jpg</code> …', true) +
+      picker('logo', 'الشعار (اختياري)', 'لو عندهم شعار. صورة PNG بخلفية شفافة تبقى شفافة.', false) +
+      (prods.length ? '<h3>صور المنتجات</h3>' + prods.map(function (p) {
+        var n = v(p, 'اسم المنتج');
+        return picker('p:' + n, n, 'صورة وحدة للمنتج' + (v(p, 'الصورة') ? ' (الحالية: <code>' + esc(v(p, 'الصورة')) + '</code>)' : ''), false);
+      }).join('') : '<p class="t-muted" style="margin-top:10px">صور المنتجات: أضف منتجات النشاط في صفحة «المنتجات» أول، وبعدها تطلع هنا.</p>') +
+      '<div id="pout"></div>';
+    body.querySelectorAll('.t-pick input[type=file]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var box = inp.closest('.t-pick'), slot = box.getAttribute('data-slot');
+        var files = Array.prototype.slice.call(inp.files || []);
+        if (slot === 'gallery') files = files.slice(0, 8);
+        OUT = OUT.filter(function (o) { if (o.slot === slot) { URL.revokeObjectURL(o.url); return false; } return true; });
+        var grid = box.querySelector('.t-imgs');
+        grid.innerHTML = files.map(function () { return '<div class="t-img"><img alt=""><div>جاري التجهيز…</div></div>'; }).join('');
+        var jobs = files.map(function (f, i) {
+          var kind = slot.indexOf('p:') === 0 ? 'product' : slot;
+          var name = kind === 'cover' ? code + '-cover' : kind === 'gallery' ? code + '-' + (i + 1) : kind === 'logo' ? code + '-logo' : code + '-p-' + hash(slot.slice(2));
+          return shrink(f, SIZES[kind], kind === 'logo').then(function (res) {
+            var o = { slot: slot, order: i, name: name + res.ext, blob: res.blob, url: URL.createObjectURL(res.blob), before: f.size };
+            OUT.push(o);
+            grid.children[i].innerHTML = '<img src="' + o.url + '" alt=""><div>' + esc(o.name) + '<small>' + kb(o.before) + ' → ' + kb(o.blob.size) + '</small></div><a href="' + o.url + '" download="' + esc(o.name) + '">تنزيل</a>';
+          }, function () {
+            grid.children[i].innerHTML = '<div class="t-err" style="direction:rtl;text-align:right">ما قدرت أفتح «' + esc(f.name) + '». لو صورة آيفون (HEIC) افتح الأداة من سفاري، أو صدّرها JPG.</div>';
+          });
+        });
+        Promise.all(jobs).then(drawOut);
+      });
+    });
+    drawOut();
+  }
+
+  // resize with good quality: step down by halves, then one final smooth pass
+  function shrink(file, max, keepPng) {
+    return readImage(file).then(function (img) {
+      var w = img.width, h = img.height, r = Math.min(1, max / Math.max(w, h));
+      var tw = Math.round(w * r), th = Math.round(h * r);
+      var src = img, cw = w, ch = h;
+      while (cw / 2 >= tw * 1.05 && ch / 2 >= th * 1.05) {
+        var c1 = document.createElement('canvas'); c1.width = Math.round(cw / 2); c1.height = Math.round(ch / 2);
+        var x1 = c1.getContext('2d'); x1.imageSmoothingEnabled = true; x1.imageSmoothingQuality = 'high'; x1.drawImage(src, 0, 0, c1.width, c1.height);
+        src = c1; cw = c1.width; ch = c1.height;
+      }
+      var png = keepPng && /png|webp|svg/i.test(file.type);
+      var c = document.createElement('canvas'); c.width = tw; c.height = th;
+      var x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      if (!png) { x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, tw, th); }
+      x.drawImage(src, 0, 0, tw, th);
+      if (img.close) img.close();
+      return new Promise(function (ok, bad) {
+        c.toBlob(function (b) { b ? ok({ blob: b, ext: png ? '.png' : '.jpg' }) : bad(); }, png ? 'image/png' : 'image/jpeg', 0.86);
+      });
+    });
+  }
+  function readImage(file) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return viaImg(file); });
+    }
+    return viaImg(file);
+  }
+  function viaImg(file) {
+    return new Promise(function (ok, bad) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { URL.revokeObjectURL(u); ok(im); };
+      im.onerror = function () { URL.revokeObjectURL(u); bad(); };
+      im.src = u;
+    });
+  }
+
+  function drawOut() {
+    var box = document.getElementById('pout'); if (!box) return;
+    if (!OUT.length) { box.innerHTML = ''; return; }
+    function names(slot) { return OUT.filter(function (o) { return o.slot === slot; }).sort(function (a, b) { return a.order - b.order; }).map(function (o) { return o.name; }); }
+    var rows = [];
+    if (names('cover').length) rows.push(['صورة الغلاف', names('cover')[0]]);
+    if (names('gallery').length) rows.push(['صور المعرض', names('gallery').join(', ')]);
+    if (names('logo').length) rows.push(['الشعار', names('logo')[0]]);
+    var seen = {};
+    OUT.forEach(function (o) { if (o.slot.indexOf('p:') === 0 && !seen[o.slot]) { seen[o.slot] = 1; rows.push(['«' + o.slot.slice(2) + '» ← الصورة', o.name]); } });
+    var total = OUT.reduce(function (s, o) { return s + o.blob.size; }, 0);
+    box.innerHTML =
+      '<h3>3. نزّل الصور (' + OUT.length + ' صورة، <bdi dir="ltr">' + kb(total) + '</bdi>)</h3>' +
+      '<div class="t-row"><button class="btn-water" type="button" id="dlall">نزّل كل الصور</button><span class="t-muted">لو المتصفح سأل «السماح بتنزيل أكثر من ملف»، اختر سماح.</span></div>' +
+      '<h3>4. ارفعها على GitHub</h3><ol class="t-steps"><li>افتح مجلد <code>' + AREA.id + '/photos</code> في GitHub.</li><li>اضغط Add file ← Upload files، واسحب الصور كلها مرة وحدة.</li><li>اضغط Commit changes. (صورة بنفس الاسم تنستبدل بالجديدة.)</li></ol>' +
+      '<h3>5. الصق الأسماء في الشيت</h3><p class="t-muted">كل سطر له خانته في صف النشاط. اضغط «نسخ» والصقه في الخانة.</p>' +
+      '<div class="t-out">' + rows.map(function (r, i) { return '<div><span>' + esc(r[0]) + '</span><code id="o' + i + '">' + esc(r[1]) + '</code><button class="t-copy" type="button" data-copy="o' + i + '">نسخ</button></div>'; }).join('') + '</div>' +
+      '<p class="t-muted" style="margin-top:10px">بعدها افتح «فحص الشيت» وتأكد إن كل الصور ✓.</p>';
+    document.getElementById('dlall').addEventListener('click', function () {
+      OUT.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; }).forEach(function (o, i) {
+        setTimeout(function () { var a = document.createElement('a'); a.href = o.url; a.download = o.name; document.body.appendChild(a); a.click(); a.remove(); }, i * 400);
+      });
+    });
+    box.querySelectorAll('[data-copy]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = document.getElementById(b.getAttribute('data-copy')).textContent;
+        function done() { b.textContent = 'تم ✓'; setTimeout(function () { b.textContent = 'نسخ'; }, 1500); }
+        try { navigator.clipboard.writeText(t).then(done, function () { fallback(t); done(); }); } catch (e) { fallback(t); done(); }
+      });
+    });
+  }
+  function fallback(t) { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); }
+
+  runCheck();
+})();
+</script>
+</body>
+</html>
