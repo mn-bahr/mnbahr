@@ -1,5 +1,6 @@
 /* «من بحر» — Phase 1 site engine (v1.8: spelling-forgiving search + optional business logo + order link
-   + preview of hidden pages (?preview) + a neat stand-in when a photo can't load). Reads businesses from Google Sheets, renders
+   + preview of hidden pages (?preview) + a neat stand-in when a photo can't load
+   + v2.5: photographers show their own photos, column «مصدر الصور»). Reads businesses from Google Sheets, renders
    the area home page and one business-page template. No build step needed. */
 (function () {
   'use strict';
@@ -51,10 +52,10 @@
     return s;
   }
   function priceNum(raw) { var m = westernDigits(raw || '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; }
-  function photo(name, label, tint) {
+  function photo(name, label, tint, sub) {
     name = (name || '').trim();
     if (name) return /^https?:\/\//.test(name) ? name : PHOTOS + encodeURI(name);
-    return placeholder(label, tint);
+    return placeholder(label, tint, sub);
   }
   function placeholder(label, tint, sub) {
     tint = tint || '#DDF7FB';
@@ -172,6 +173,7 @@
       var n = DATA.biz.filter(function (b) { return v(b, 'القسم') === c.name; }).length;
       return '<button type="button" class="cat-card" data-cat="' + esc(c.name) + '" aria-pressed="' + (filter.cat === c.name) + '"><b>' + esc(c.name) + '</b><span>' + esc(c.examples) + '</span><span>' + (n ? n + ' نشاط' : 'قريبًا') + '</span></button>';
     }).join('');
+    var mixed = DATA.biz.some(ownPhotos); // a photographer is listed: the general lines can't say we took every photo
     var areaOpts = (C.AREAS || []).map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === AREA_ID ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('');
     app.innerHTML =
       '<header class="hero">' +
@@ -181,7 +183,7 @@
           '<div class="hero-body"><div>' +
             '<span class="eyebrow">' + I.drop + ' دليل الأعمال المنزلية في ' + esc(AREA.name) + '</span>' +
             '<h1>أجمل ما في بيوت ' + esc(AREA.name) + '، <span>قريب منك</span></h1>' +
-            '<p class="lead">أكل بيتي ومشروبات، تجهيزات المناسبات، حناء وبخور من جيرانك. صور حقيقية صوّرناها بأنفسنا، أسعار واضحة، وتواصل مباشر على واتساب.</p>' +
+            '<p class="lead">أكل بيتي ومشروبات، تجهيزات المناسبات، حناء وبخور من جيرانك. صور حقيقية' + (mixed ? '' : ' صوّرناها بأنفسنا') + '، أسعار واضحة، وتواصل مباشر مع صاحب النشاط.</p>' +
             '<form class="search" role="search" id="sform"><label class="sr" for="q">ابحث عن منتج أو خدمة</label>' +
               '<input id="q" type="search" placeholder="ماتشا، حناء، دعوات عرس…" value="' + esc(filter.q) + '" autocomplete="off">' +
               '<label class="sr" for="area">المنطقة</label><select id="area">' + areaOpts + '</select>' +
@@ -195,14 +197,14 @@
         (C.CATEGORIES || []).map(function (c) { return '<button type="button" class="chip" data-cat="' + esc(c.name) + '" aria-pressed="' + (filter.cat === c.name) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
         '<div class="chips subchips" id="subchips" role="group" aria-label="تصفية حسب النوع"></div>' +
         '<div class="cat-cards">' + cats + '</div></div></section>' +
-      '<section id="list" style="padding-top:8px"><div class="wrap"><div class="sec-head"><div><h2>تعرّف على أعمال ' + esc(AREA.name) + '</h2><p>كل نشاط هنا تعاملنا معه مباشرة وصوّرنا أعماله بأنفسنا.</p></div></div><div id="results"></div></div></section>' +
+      '<section id="list" style="padding-top:8px"><div class="wrap"><div class="sec-head"><div><h2>تعرّف على أعمال ' + esc(AREA.name) + '</h2><p>' + (mixed ? 'كل نشاط هنا تعاملنا معه مباشرة. نصوّر أعمالهم بأنفسنا، إلا المصوّرين: صورهم من تصويرهم.' : 'كل نشاط هنا تعاملنا معه مباشرة وصوّرنا أعماله بأنفسنا.') + '</p></div></div><div id="results"></div></div></section>' +
       '<section id="how"><div class="wrap"><div class="sec-head"><div><h2>ثلاث خطوات، وطلبك عندك</h2>' + UNDERLINE + '</div></div><div class="steps">' +
         step(1, 'اختر القسم أو ابحث', 'مأكولات ومشروبات، مناسبات، جمال وعناية… كل الأعمال القريبة منك في ' + AREA.name + '.') +
         step(2, 'شوف الصور والأسعار', 'صور حقيقية للمنتج نفسه، والسعر مكتوب قبل ما تسأل.') +
-        step(3, 'راسلهم على واتساب', 'تتفق مع صاحب النشاط مباشرة على الطلب والاستلام والدفع.') + '</div></div></section>' +
+        step(3, 'اطلب منهم مباشرة', 'تتفق مع صاحب النشاط على الطلب والاستلام والدفع.') + '</div></div></section>' +
       '<section id="trust"><div class="wrap"><div class="trust"><div><h2>ليش تثق في «من بحر»؟<br><span>لأننا نتعامل معهم بأنفسنا.</span></h2>' +
-        '<p>«من بحر» مشروع من ' + esc(AREA.name) + '، هدفه يرجّع الحركة لأعمال بيوتنا. ما نضيف أي نشاط قبل ما نتعامل مع صاحبه مباشرة، ونصوّر منتجه الحقيقي، وناخذ الأسعار منه.</p><p>كل طلب منك يدعم بيتًا من بيوت ' + esc(AREA.name) + '.</p></div>' +
-        '<div class="trust-items"><div><b>تعامل مباشر وتصوير</b><span>نزور صاحب النشاط أو نستلم منتجاته منه، ونصوّرها بأنفسنا، ونكتب التاريخ في صفحته.</span></div><div><b>أسعار معلنة</b><span>كل صفحة فيها أسعار أو «يبدأ من»، بدون مفاجآت.</span></div><div><b>تقييمات حقيقية فقط</b><span>ما ننشر رأي إلا من طلب فعلي، ولا نكتب تقييمات من عندنا.</span></div><div><b>تبليغ بضغطة</b><span>صار شي غلط؟ بلّغنا من أي صفحة، ونتابع بأنفسنا.</span></div></div></div></div></section>' +
+        '<p>«من بحر» مشروع من ' + esc(AREA.name) + '، هدفه يرجّع الحركة لأعمال بيوتنا. ما نضيف أي نشاط قبل ما نتعامل مع صاحبه مباشرة، ' + (mixed ? 'ونعرض شغله الحقيقي' : 'ونصوّر منتجه الحقيقي') + '، وناخذ الأسعار منه.</p><p>كل طلب منك يدعم بيتًا من بيوت ' + esc(AREA.name) + '.</p></div>' +
+        '<div class="trust-items"><div><b>تعامل مباشر وتصوير</b><span>نزور صاحب النشاط أو نستلم منتجاته منه، ونصوّرها بأنفسنا، ونكتب التاريخ في صفحته.' + (mixed ? ' والمصوّرين نعرض صورهم هم، ومكتوب هذا في صفحتهم.' : '') + '</span></div><div><b>أسعار معلنة</b><span>كل صفحة فيها أسعار أو «يبدأ من»، بدون مفاجآت.</span></div><div><b>تقييمات حقيقية فقط</b><span>ما ننشر رأي إلا من طلب فعلي، ولا نكتب تقييمات من عندنا.</span></div><div><b>تبليغ بضغطة</b><span>صار شي غلط؟ بلّغنا من أي صفحة، ونتابع بأنفسنا.</span></div></div></div></div></section>' +
       '<section id="join"><div class="wrap"><div class="join"><div><span class="badge">لأصحاب الأعمال المنزلية</span><h2>عندك مشروع من البيت؟<br>أول جلسة تصوير علينا.</h2>' +
         '<p>نجيك ونصوّر عندك، أو نستلم منتجاتك ونصوّرها عندنا، وبعدها تاخذها أو تتركها لنا.</p><p>ونسوّي لك صفحة خاصة فيها صورك وأسعارك وزر واتساب. الصور تقدر تستخدمها في حساباتك بعد.</p>' +
         '<div class="pills"><span>صفحة باسمك</span><span>صور احترافية</span><span>زبائن من حيّك</span><span>الوجه اختياري</span></div></div>' +
@@ -210,7 +212,7 @@
         '<p class="note">الأماكن محدودة في الدفعة الأولى.</p></div></div></div></section>' +
       '<section><div class="wrap"><div class="sec-head"><h2>أسئلة تتكرر</h2></div><div class="faq">' +
         faq('أدفع لـ«من بحر» ولا لصاحب النشاط؟', 'لصاحب النشاط مباشرة. «من بحر» ما ياخذ منك أي مبلغ.') +
-        faq('هل الصور حقيقية؟', 'نعم. صوّرناها بأنفسنا، لمنتجات صاحب النشاط نفسه.') +
+        faq('هل الصور حقيقية؟', mixed ? 'نعم. نصوّر منتجات أصحاب الأنشطة بأنفسنا. وصفحات المصوّرين فيها صور من تصويرهم هم، ومكتوب هذا في صفحتهم.' : 'نعم. صوّرناها بأنفسنا، لمنتجات صاحب النشاط نفسه.') +
         faq('أنا صاحبة نشاط، لازم يظهر وجهي؟', 'لا. نصوّر المنتج واليدين فقط، ونكتب الاسم أو الكنية اللي تختارينها.') +
         faq('هل تجمعون بياناتي؟', 'لا. ما نستخدم كوكيز ولا نعرف مين أنت. نعدّ بس كم مرة انضغط زر واتساب أو الاتصال في كل صفحة، عشان نوري صاحب النشاط إن الموقع يجيب له زبائن.') +
       '</div></div></section></main>' + footer();
@@ -251,6 +253,13 @@
       .replace(/[،؛؟«»]/g, ' ').replace(/[^\w\u0600-\u06FF]+/g, ' ').trim();
   }
   function types(b) { return v(b, 'النوع').split(/[،,+]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+
+  /* ---------- whose photos? (v2.5): optional «مصدر الصور» column in the sheet ----------
+     Empty = photos taken by «من بحر» (every normal business, nothing changes).
+     «تصويرهم» = a photographer showing their own work: the page never says we took the photos.
+     Any other word also counts as theirs, so a typing mistake can't make a false claim. */
+  function ownPhotos(b) { var s = v(b, 'مصدر الصور').replace(/[«»"]/g, '').trim(); return !!s && !/^(لا|من بحر|تصويرنا)$/.test(s); }
+  function soon(b) { return ownPhotos(b) ? 'الصورة تُضاف قريبًا' : ''; }
 
   /* ---------- business logo (v1.7): optional «الشعار» column in the sheet ----------
      A file name from bahra/photos/ or a full https link. Empty = no logo, the page looks as before.
@@ -315,7 +324,7 @@
   }
   function card(b) {
     var slug = v(b, 'الرمز'), mp = minPrice(slug), sample = v(b, 'الحالة') === 'مثال';
-    return '<a class="card" href="#' + esc(slug) + '"><div class="ph"><img loading="lazy" src="' + esc(photo(v(b, 'صورة الغلاف'), 'صورة الغلاف', tint(v(b, 'القسم')))) + '" alt="' + esc(v(b, 'اسم النشاط')) + '">' +
+    return '<a class="card" href="#' + esc(slug) + '"><div class="ph"><img loading="lazy" src="' + esc(photo(v(b, 'صورة الغلاف'), 'صورة الغلاف', tint(v(b, 'القسم')), soon(b))) + '" alt="' + esc(v(b, 'اسم النشاط')) + '">' +
       (sample ? '<span class="badge sample">صفحة مثال</span>' : !isLive(b) ? '<span class="badge sample">مخفي · معاينة</span>' : '') + '</div>' +
       '<div class="body"><span class="cat">' + esc(types(b)[0] || v(b, 'القسم')) + (v(b, 'الحي') ? ' · ' + esc(v(b, 'الحي')) : '') + '</span>' + (bizLogo(b) ? '<span class="nrow"><img class="blogo" loading="lazy" src="' + esc(bizLogo(b)) + '" alt="" onerror="this.remove()"><span class="name">' + esc(v(b, 'اسم النشاط')) + '</span></span>' : '<span class="name">' + esc(v(b, 'اسم النشاط')) + '</span>') + '<span class="line">' + esc(v(b, 'سطر تعريفي')) + '</span>' +
       '<div class="meta">' + (v(b, 'تاريخ الزيارة') ? '<span class="badge">' + I.drop + ' تعاملنا معهم</span>' : '<span></span>') + (mp != null ? '<span class="from">من ' + mp + ' ر.س</span>' : '') + '</div></div></a>';
@@ -349,7 +358,7 @@
     var best = items.filter(function (p) { return yes(v(p, 'الأكثر طلبًا')); })[0];
     var mp = minPrice(slug);
     var sample = v(b, 'الحالة') === 'مثال';
-    var visited = v(b, 'تاريخ الزيارة');
+    var visited = v(b, 'تاريخ الزيارة'), own = ownPhotos(b);
     document.title = name + ' — «من بحر» · ' + AREA.name;
 
     var groups = [], gmap = {};
@@ -375,7 +384,8 @@
       return '';
     }
     var checks = [];
-    if (visited) checks.push('تعاملنا مع صاحب النشاط مباشرة وصوّرنا أعماله بأنفسنا · ' + visited);
+    if (visited) checks.push('تعاملنا مع صاحب النشاط مباشرة' + (own ? '' : ' وصوّرنا أعماله بأنفسنا') + ' · ' + visited);
+    if (own) checks.push('الصور من تصوير ' + name + '، وحقوقها لهم، حسب تأكيدهم لنا');
     if (v(b, 'تاريخ تأكيد الأسعار')) checks.push('الأسعار مؤكدة من صاحب النشاط بتاريخ ' + v(b, 'تاريخ تأكيد الأسعار'));
     if (!checks.length) checks.push(sample ? 'هذه صفحة مثال: الصور والأسعار للتوضيح فقط' : 'التصوير قريبًا');
 
@@ -385,10 +395,11 @@
       '<div class="biz">' +
       '<div class="topbar"><div class="row"><a class="icon-btn" href="#" aria-label="رجوع للرئيسية">' + I.back + '</a><a class="logo" href="#">' + logo() + '</a>' +
         '<button class="icon-btn" type="button" id="share" aria-label="مشاركة الصفحة">' + I.share + '</button></div>' + WAVE_EDGE.replace('#F2FCFE', '#DDF7FB') + '</div>' +
-      '<div class="cover"><img src="' + esc(photo(v(b, 'صورة الغلاف'), 'صورة الغلاف', tint(cat, 0))) + '" alt="' + esc(name) + '"></div>' +
+      '<div class="cover"><img src="' + esc(photo(v(b, 'صورة الغلاف'), 'صورة الغلاف', tint(cat, 0), soon(b))) + '" alt="' + esc(name) + '"></div>' +
       '<div class="idcard"><div class="idrow"><div class="initial' + (bizLogo(b) ? ' haslogo' : '') + '">' + esc(name.replace(/[«»(]/g, '').charAt(0)) + (bizLogo(b) ? '<img src="' + esc(bizLogo(b)) + '" alt="شعار ' + esc(name) + '" onerror="this.parentNode.classList.remove(\'haslogo\');this.remove()">' : '') + '</div><div><h1>' + esc(name) + '</h1><p class="sub">' + esc(types(b).length ? types(b).join(' · ') : cat) + ' · ' + esc((v(b, 'الحي') ? v(b, 'الحي') + '، ' : '') + AREA.name) + '</p></div></div>' +
         '<p class="tag">' + esc(v(b, 'سطر تعريفي')) + '</p><div class="badges">' +
-        (visited ? '<span class="badge">' + I.drop + ' تعاملنا معهم وصوّرنا أعمالهم · ' + esc(visited) + '</span>' : '') +
+        (visited ? '<span class="badge">' + I.drop + ' تعاملنا معهم' + (own ? '' : ' وصوّرنا أعمالهم') + ' · ' + esc(visited) + '</span>' : '') +
+        (own ? '<span class="badge outline">الصور من تصويرهم</span>' : '') +
         (items.length ? '<span class="badge outline">أسعار معلنة</span>' : '') +
         (v(b, 'ملاحظة') ? '<span class="badge coral">' + esc(v(b, 'ملاحظة')) + '</span>' : '') + '</div></div>' +
       '<div class="actions">' + waBtn('btn-wa', (book ? 'احجز' : 'اطلب') + ' عبر واتساب') +
@@ -396,13 +407,13 @@
         (v(b, 'رابط الموقع') ? '<a class="sq" href="' + esc(v(b, 'رابط الموقع')) + '" target="_blank" rel="noopener" aria-label="الموقع التقريبي على الخريطة">' + I.pin + '</a>' : '') + '</div>' +
       (wa && ol ? '<div class="actions alt">' + olBtn('btn-wa alt') + '</div>' : '') +
       (facts.length ? '<div class="facts">' + facts.map(function (f) { return '<div><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>' : '') +
-      (best ? '<div class="bsec"><h2>' + (book ? 'الأكثر حجزًا' : 'الأكثر طلبًا') + '</h2>' + UNDERLINE + '<div class="featured"><div class="ph"><img src="' + esc(photo(v(best, 'الصورة'), v(best, 'اسم المنتج'), tint(cat, 1))) + '" alt="' + esc(v(best, 'اسم المنتج')) + '"></div>' +
+      (best ? '<div class="bsec"><h2>' + (book ? 'الأكثر حجزًا' : 'الأكثر طلبًا') + '</h2>' + UNDERLINE + '<div class="featured"><div class="ph"><img src="' + esc(photo(v(best, 'الصورة'), v(best, 'اسم المنتج'), tint(cat, 1), soon(b))) + '" alt="' + esc(v(best, 'اسم المنتج')) + '"></div>' +
         '<div class="in"><span class="badge coral" style="width:max-content">' + (book ? 'الأكثر حجزًا' : 'الأكثر طلبًا') + '</span><div class="top"><span class="nm">' + esc(v(best, 'اسم المنتج')) + '</span><span class="price">' + esc(price(v(best, 'السعر'))) + '</span></div>' +
         '<span class="note">' + esc(v(best, 'الوصف')) + '</span></div></div></div>' : '') +
       '<div class="bsec"><h2>' + (book ? 'الخدمات والباقات' : 'القائمة') + '</h2>' + UNDERLINE +
         (groups.length ? groups.map(function (g) {
           return '<span class="group-title">' + esc(g) + '</span>' + gmap[g].map(function (p, i) {
-            return '<div class="item"><div class="ph"><img loading="lazy" src="' + esc(photo(v(p, 'الصورة'), v(p, 'اسم المنتج'), tint(cat, i + 1))) + '" alt="' + esc(v(p, 'اسم المنتج')) + '"></div>' +
+            return '<div class="item"><div class="ph"><img loading="lazy" src="' + esc(photo(v(p, 'الصورة'), v(p, 'اسم المنتج'), tint(cat, i + 1), soon(b))) + '" alt="' + esc(v(p, 'اسم المنتج')) + '"></div>' +
               '<div class="in"><span class="nm">' + esc(v(p, 'اسم المنتج')) + '</span>' + (v(p, 'الوصف') ? '<span class="ds">' + esc(v(p, 'الوصف')) + '</span>' : '') +
               '<div class="pr"><span class="price">' + esc(price(v(p, 'السعر'))) + '</span>' + (v(p, 'الوحدة') ? '<span class="unit">' + esc(v(p, 'الوحدة')) + '</span>' : '') + (/^(موسمي|بالطلب)/.test(v(p, 'التوفر')) ? '<span class="badge coral">' + esc(v(p, 'التوفر')) + '</span>' : '') + '</div></div>' + orderLink(p) + '</div>';
           }).join('');
@@ -415,7 +426,7 @@
           : '<div><span class="n">2</span><span>' + (book ? 'تتفقون على الموعد والسعر' : 'تتفقون على الكمية والموعد والسعر') + '</span></div>' +
             '<div><span class="n">3</span><span>' + esc(v(b, 'الاستلام والتوصيل') || 'الاستلام أو التوصيل حسب الاتفاق') + '، والدفع لصاحب النشاط مباشرة</span></div></div>') +
         (wa ? '<div class="prefill">رسالة واتساب الجاهزة: «' + esc(pre) + '…»</div>' : '') + '</div>' +
-      '<div class="bsec"><h2>من شغلهم</h2>' + UNDERLINE + '<div class="gallery">' + gallery.slice(0, 8).map(function (g, i) { return '<div><img loading="lazy" src="' + esc(photo(g, gLabels[i % 4], tint(cat, i))) + '" alt="صورة من شغل ' + esc(name) + '"></div>'; }).join('') + '</div></div>' +
+      '<div class="bsec"><h2>من شغلهم</h2>' + UNDERLINE + '<div class="gallery">' + gallery.slice(0, 8).map(function (g, i) { return '<div><img loading="lazy" src="' + esc(photo(g, gLabels[i % 4], tint(cat, i), soon(b))) + '" alt="صورة من شغل ' + esc(name) + '"></div>'; }).join('') + '</div></div>' +
       (v(b, 'قصتنا') ? '<div class="bsec"><h2>عن النشاط</h2><div class="story"><p>' + esc(v(b, 'قصتنا')) + '</p>' + (v(b, 'توقيع القصة') ? '<p class="sign">' + esc(v(b, 'توقيع القصة')) + '</p>' : '') + '</div></div>' : '') +
       '<div class="bsec"><h2>ما تحققنا منه في «من بحر»</h2><div class="checks">' + checks.map(function (c) { return '<div>' + I.drop + '<span>' + esc(c) + '</span></div>'; }).join('') +
         (C.SHOW_LICENSE && v(b, 'الترخيص') ? '<div>' + I.drop + '<span>' + esc(v(b, 'الترخيص')) + '</span></div>' : '') +
