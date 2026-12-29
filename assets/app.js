@@ -1,6 +1,10 @@
 /* «من بحر» — Phase 1 site engine (v1.8: spelling-forgiving search + optional business logo + order link
    + preview of hidden pages (?preview) + a neat stand-in when a photo can't load
-   + v2.5: photographers show their own photos, column «مصدر الصور»). Reads businesses from Google Sheets, renders
+   + v2.5: photographers show their own photos, column «مصدر الصور»
+   + v2.6: search finds the business code; a short address mnbahr.com/CODE (see 404.html) that matches nothing says so
+   + v2.7: counts page openings, see trackOpen
+   + v2.8: two sections, full cards on top and small listings below, column «نوع الصفحة», see isMini
+   + v3.3: short joining section with the two choices side by side, matches agreement version 3; the details go by WhatsApp). Reads businesses from Google Sheets, renders
    the area home page and one business-page template. No build step needed. */
 (function () {
   'use strict';
@@ -100,7 +104,32 @@
       localStorage.setItem(k, '1');
       Object.keys(localStorage).forEach(function (x) { if (x.indexOf('mnb-c|') === 0 && x.indexOf('mnb-c|' + day) !== 0) localStorage.removeItem(x); });
     } catch (e) { /* storage blocked: still count */ }
-    var body = JSON.stringify({ c: code, t: type, i: item, a: AREA_ID });
+    send({ c: code, t: type, i: item, a: AREA_ID });
+  }
+  /* ---------- page openings (v2.7) ----------
+     Same rules as the buttons: once per page per browser per day, nothing about the visitor.
+     'short' = came by the short address mnbahr.com/CODE (404.html leaves the note), 'view' = any other way.
+     Never counted: preview, sample pages, and devices that chose «لا تحسب ضغطاتي» in the report. */
+  var opened = {};
+  function trackOpen(b) {
+    var code = v(b, 'الرمز'), type = 'view';
+    try {
+      if (sessionStorage.getItem('mnb-short') === code.toLowerCase()) type = 'short';
+      sessionStorage.removeItem('mnb-short');
+    } catch (e) {}
+    if (!C.COUNTER_URL || PREVIEW || !isLive(b) || v(b, 'الحالة') === 'مثال' || opened[code]) return;
+    opened[code] = 1;
+    try {
+      if (localStorage.getItem('mnb-nocount') === '1') return;
+      var day = new Date().toISOString().slice(0, 10), k = 'mnb-c|' + day + '|' + code + '|open|';
+      if (localStorage.getItem(k)) return;
+      localStorage.setItem(k, '1');
+      Object.keys(localStorage).forEach(function (x) { if (x.indexOf('mnb-c|') === 0 && x.indexOf('mnb-c|' + day) !== 0) localStorage.removeItem(x); });
+    } catch (e) { /* storage blocked: still count */ }
+    send({ c: code, t: type, i: '', a: AREA_ID });
+  }
+  function send(d) {
+    var body = JSON.stringify(d);
     try { if (navigator.sendBeacon && navigator.sendBeacon(C.COUNTER_URL, body)) return; } catch (e) {}
     try { fetch(C.COUNTER_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body: body }); } catch (e) {}
   }
@@ -149,16 +178,21 @@
       return v(b, 'الرمز') && v(b, 'اسم النشاط') && (PREVIEW || isLive(b)) &&
         (!v(b, 'المنطقة') || v(b, 'المنطقة') === AREA.name || v(b, 'المنطقة') === AREA.id);
     }).sort(function (a, b) {
-      return (yes(v(b, 'مميز')) - yes(v(a, 'مميز'))) || ((+v(a, 'الترتيب') || 999) - (+v(b, 'الترتيب') || 999));
+      return (isMini(a) - isMini(b)) || (yes(v(b, 'مميز')) - yes(v(a, 'مميز'))) || ((+v(a, 'الترتيب') || 999) - (+v(b, 'الترتيب') || 999));
     });
     DATA.products = {};
+    var mini = {}; DATA.biz.forEach(function (b) { if (isMini(b)) mini[v(b, 'الرمز')] = 1; });
     (d.products || []).forEach(function (p) {
-      var k = v(p, 'رمز النشاط'); if (!k || !v(p, 'اسم المنتج')) return;
+      var k = v(p, 'رمز النشاط'); if (!k || mini[k] || !v(p, 'اسم المنتج')) return;
       var av = v(p, 'التوفر') || v(p, 'متوفر');
       if (/^(لا|غير متوفر)/.test(av)) return;
       (DATA.products[k] = DATA.products[k] || []).push(p);
     });
   }
+  /* ---------- small pages (v2.8): optional «نوع الصفحة» column in the sheet ----------
+     Empty = the full page (every business today). «أساسية» (or the older word «بسيطة») = only name, logo, cover photo and one contact button,
+     in its own section under the full ones. Its products stay in the sheet, hidden, and come back when the cell is emptied. */
+  function isMini(b) { return /^(ال)?(صفحة )?(ال)?(أساسي|اساسي|بسيط)[ةه]?$/.test(v(b, 'نوع الصفحة').replace(/[«»"]/g, '').trim()); }
   function findBiz(slug) { return DATA.biz.filter(function (b) { return v(b, 'الرمز').toLowerCase() === slug.toLowerCase(); })[0]; }
   function minPrice(slug) {
     var n = (DATA.products[slug] || []).map(function (p) { return priceNum(v(p, 'السعر')); }).filter(function (x) { return x != null; });
@@ -174,12 +208,13 @@
       return '<button type="button" class="cat-card" data-cat="' + esc(c.name) + '" aria-pressed="' + (filter.cat === c.name) + '"><b>' + esc(c.name) + '</b><span>' + esc(c.examples) + '</span><span>' + (n ? n + ' نشاط' : 'قريبًا') + '</span></button>';
     }).join('');
     var mixed = DATA.biz.some(ownPhotos); // a photographer is listed: the general lines can't say we took every photo
+    var small = DATA.biz.some(isMini);       // a small listing shows no prices or date: the general lines can't promise them on every page
     var areaOpts = (C.AREAS || []).map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === AREA_ID ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('');
     app.innerHTML =
       '<header class="hero">' +
         (C.SHOW_PILOT_RIBBON ? '<div class="pilot">نبدأ من <b>' + esc(AREA.name) + '</b> أولًا · أعمال جديدة تنضم كل أسبوع</div>' : '') +
         '<div class="wrap"><nav class="nav"><a class="logo" href="#" aria-label="من بحر — الرئيسية">' + logo() + '</a>' +
-          '<div class="nav-links"><a href="#cats">الأقسام</a><a href="#how">كيف يعمل</a><a href="#trust">ليش تثق فينا</a><a class="cta" href="#join">أضف نشاطك مجانًا</a></div></nav>' +
+          '<div class="nav-links"><a href="#cats">الأقسام</a><a href="#how">كيف يعمل</a><a href="#trust">ليش تثق فينا</a><a class="cta" href="#join">أضف نشاطك</a></div></nav>' +
           '<div class="hero-body"><div>' +
             '<span class="eyebrow">' + I.drop + ' دليل الأعمال المنزلية في ' + esc(AREA.name) + '</span>' +
             '<h1>أجمل ما في بيوت ' + esc(AREA.name) + '، <span>قريب منك</span></h1>' +
@@ -200,21 +235,27 @@
       '<section id="list" style="padding-top:8px"><div class="wrap"><div class="sec-head"><div><h2>تعرّف على أعمال ' + esc(AREA.name) + '</h2><p>' + (mixed ? 'كل نشاط هنا تعاملنا معه مباشرة. نصوّر أعمالهم بأنفسنا، إلا المصوّرين: صورهم من تصويرهم.' : 'كل نشاط هنا تعاملنا معه مباشرة وصوّرنا أعماله بأنفسنا.') + '</p></div></div><div id="results"></div></div></section>' +
       '<section id="how"><div class="wrap"><div class="sec-head"><div><h2>ثلاث خطوات، وطلبك عندك</h2>' + UNDERLINE + '</div></div><div class="steps">' +
         step(1, 'اختر القسم أو ابحث', 'مأكولات ومشروبات، مناسبات، جمال وعناية… كل الأعمال القريبة منك في ' + AREA.name + '.') +
-        step(2, 'شوف الصور والأسعار', 'صور حقيقية للمنتج نفسه، والسعر مكتوب قبل ما تسأل.') +
+        step(2, 'شوف الصور والأسعار', small ? 'صور حقيقية، وكل منتج معروض معه سعره.' : 'صور حقيقية للمنتج نفسه، والسعر مكتوب قبل ما تسأل.') +
         step(3, 'اطلب منهم مباشرة', 'تتفق مع صاحب النشاط على الطلب والاستلام والدفع.') + '</div></div></section>' +
       '<section id="trust"><div class="wrap"><div class="trust"><div><h2>ليش تثق في «من بحر»؟<br><span>لأننا نتعامل معهم بأنفسنا.</span></h2>' +
         '<p>«من بحر» مشروع من ' + esc(AREA.name) + '، هدفه يرجّع الحركة لأعمال بيوتنا. ما نضيف أي نشاط قبل ما نتعامل مع صاحبه مباشرة، ' + (mixed ? 'ونعرض شغله الحقيقي' : 'ونصوّر منتجه الحقيقي') + '، وناخذ الأسعار منه.</p><p>كل طلب منك يدعم بيتًا من بيوت ' + esc(AREA.name) + '.</p></div>' +
-        '<div class="trust-items"><div><b>تعامل مباشر وتصوير</b><span>نزور صاحب النشاط أو نستلم منتجاته منه، ونصوّرها بأنفسنا، ونكتب التاريخ في صفحته.' + (mixed ? ' والمصوّرين نعرض صورهم هم، ومكتوب هذا في صفحتهم.' : '') + '</span></div><div><b>أسعار معلنة</b><span>كل صفحة فيها أسعار أو «يبدأ من»، بدون مفاجآت.</span></div><div><b>تقييمات حقيقية فقط</b><span>ما ننشر رأي إلا من طلب فعلي، ولا نكتب تقييمات من عندنا.</span></div><div><b>تبليغ بضغطة</b><span>صار شي غلط؟ بلّغنا من أي صفحة، ونتابع بأنفسنا.</span></div></div></div></div></section>' +
-      '<section id="join"><div class="wrap"><div class="join"><div><span class="badge">لأصحاب الأعمال المنزلية</span><h2>عندك مشروع من البيت؟<br>أول جلسة تصوير علينا.</h2>' +
-        '<p>نجيك ونصوّر عندك، أو نستلم منتجاتك ونصوّرها عندنا، وبعدها تاخذها أو تتركها لنا.</p><p>ونسوّي لك صفحة خاصة فيها صورك وأسعارك وزر واتساب. الصور تقدر تستخدمها في حساباتك بعد.</p>' +
-        '<div class="pills"><span>صفحة باسمك</span><span>صور احترافية</span><span>زبائن من حيّك</span><span>الوجه اختياري</span></div></div>' +
+        '<div class="trust-items"><div><b>تعامل مباشر وتصوير</b><span>صاحب النشاط يوصّل لنا منتجاته أو نزوره، ونصوّرها بأنفسنا' + (small ? '.' : '، ونكتب التاريخ في صفحته.') + (mixed ? ' والمصوّرين نعرض صورهم هم، ومكتوب هذا في صفحتهم.' : '') + '</span></div><div><b>أسعار معلنة</b><span>' + (small ? 'كل منتج معروض معه سعره أو «يبدأ من»، بدون مفاجآت.' : 'كل صفحة فيها أسعار أو «يبدأ من»، بدون مفاجآت.') + '</span></div><div><b>تقييمات حقيقية فقط</b><span>ما ننشر رأي إلا من طلب فعلي، ولا نكتب تقييمات من عندنا.</span></div><div><b>تبليغ بضغطة</b><span>صار شي غلط؟ بلّغنا من أي صفحة، ونتابع بأنفسنا.</span></div></div></div></div></section>' +
+      '<section id="join"><div class="wrap"><div class="join"><div><span class="badge">لأصحاب الأعمال المنزلية</span><h2>عندك مشروع من البيت؟<br>نصوّره ونسوّي له صفحة.</h2>' +
+        '<ul class="deal">' +
+          '<li>' + I.drop + '<span><b>التصوير بدون أي مبلغ.</b> توصّل منتجاتك، وتترك لنا قطعة تختارها.</span></li>' +
+          '<li>' + I.drop + '<span><b>صفحة كاملة باسمك،</b> وريل جاهز تنشره في حسابك.</span></li>' +
+          '<li>' + I.drop + '<span><b>أول شهر مجاني.</b> وبعده تختار:</span></li></ul>' +
+        '<div class="plans"><div class="full"><b>صفحة كاملة</b><em>49 ريال في الشهر</em><span>منتجاتك وأسعارك وصورك</span><span>ريل جديد كل شهرين</span><span>تقرير بعدد الضغطات</span></div>' +
+          '<div><b>صفحة أساسية</b><em>مجانية</em><span>اسمك وشعارك</span><span>صورة الغلاف</span><span>زر التواصل</span></div></div>' +
+        '<p class="note">وباقي التفاصيل نرسلها لك على واتساب.</p>' +
+        '<div class="pills"><span>صور احترافية</span><span>زبائن من حيّك</span><span>الوجه اختياري</span></div></div>' +
         '<div>' + (wa ? '<a class="btn-wa" href="' + esc(wa) + '" target="_blank" rel="noopener">' + I.wa + ' كلّمنا على واتساب</a>' : '<a class="btn-wa" href="https://instagram.com/' + esc(C.INSTAGRAM) + '" target="_blank" rel="noopener">راسلنا على إنستقرام</a>') +
         '<p class="note">الأماكن محدودة في الدفعة الأولى.</p></div></div></div></section>' +
       '<section><div class="wrap"><div class="sec-head"><h2>أسئلة تتكرر</h2></div><div class="faq">' +
         faq('أدفع لـ«من بحر» ولا لصاحب النشاط؟', 'لصاحب النشاط مباشرة. «من بحر» ما ياخذ منك أي مبلغ.') +
         faq('هل الصور حقيقية؟', mixed ? 'نعم. نصوّر منتجات أصحاب الأنشطة بأنفسنا. وصفحات المصوّرين فيها صور من تصويرهم هم، ومكتوب هذا في صفحتهم.' : 'نعم. صوّرناها بأنفسنا، لمنتجات صاحب النشاط نفسه.') +
         faq('أنا صاحبة نشاط، لازم يظهر وجهي؟', 'لا. نصوّر المنتج واليدين فقط، ونكتب الاسم أو الكنية اللي تختارينها.') +
-        faq('هل تجمعون بياناتي؟', 'لا. ما نستخدم كوكيز ولا نعرف مين أنت. نعدّ بس كم مرة انضغط زر واتساب أو الاتصال في كل صفحة، عشان نوري صاحب النشاط إن الموقع يجيب له زبائن.') +
+        faq('هل تجمعون بياناتي؟', 'لا. ما نستخدم كوكيز ولا نعرف مين أنت. نعدّ بس كم مرة انفتحت صفحة كل نشاط (وكم منها من عنوانها القصير)، وكم مرة انضغطت أزرار الطلب والاتصال، عشان نوري صاحب النشاط إن الموقع يجيب له زبائن.') +
       '</div></div></section></main>' + footer();
     renderResults();
     bindHome();
@@ -224,7 +265,7 @@
   }
   function heroCollage() {
     var b = DATA.biz[0], cat = b ? v(b, 'القسم') : '';
-    var g = b ? v(b, 'صور المعرض').split(/[،,\n]+/).map(function (x) { return x.trim(); }).filter(Boolean) : [];
+    var g = b && !isMini(b) ? v(b, 'صور المعرض').split(/[،,\n]+/).map(function (x) { return x.trim(); }).filter(Boolean) : [];
     var imgs = [photo(b ? v(b, 'صورة الغلاف') : '', 'من بيوت ' + AREA.name, tint(cat, 0)), photo(g[0], 'تفاصيل', tint('مناسبات', 0)), photo(g[1], 'لمسة يد', tint('جمال وعناية', 0))];
     return '<div class="collage" aria-hidden="true">' + imgs.map(function (src) { return '<div><img src="' + esc(src) + '" alt=""></div>'; }).join('') + '</div>';
   }
@@ -241,7 +282,7 @@
     if (filter.cat && v(b, 'القسم') !== filter.cat) return false;
     if (filter.sub && types(b).indexOf(filter.sub) < 0) return false;
     var q = norm(filter.q); if (!q) return true;
-    var hay = norm([v(b, 'اسم النشاط'), v(b, 'سطر تعريفي'), v(b, 'القسم'), v(b, 'النوع'), v(b, 'الحي')].concat((DATA.products[v(b, 'الرمز')] || []).map(function (p) { return v(p, 'اسم المنتج') + ' ' + v(p, 'الوصف'); })).join(' '));
+    var hay = norm([v(b, 'الرمز'), v(b, 'اسم النشاط'), v(b, 'سطر تعريفي'), v(b, 'القسم'), v(b, 'النوع'), v(b, 'الحي')].concat((DATA.products[v(b, 'الرمز')] || []).map(function (p) { return v(p, 'اسم المنتج') + ' ' + v(p, 'الوصف'); })).join(' '));
     return q.split(' ').every(function (w) { return hay.indexOf(w) >= 0 || (w.length > 3 && w.indexOf('ال') === 0 && hay.indexOf(w.slice(2)) >= 0); });
   }
   // Search forgives small spelling differences (v1.6): أ إ آ ٱ = ا · ة = ه · ى = ي · ؤ = و · ئ = ي · no tashkeel or ـ · Arabic digits = 0-9
@@ -319,14 +360,62 @@
     var list = DATA.biz.filter(matches);
     if (!DATA.biz.length) { box.innerHTML = '<div class="empty">أول مشاريع ' + esc(AREA.name) + ' تنضم قريبًا. تابعنا على <span dir="ltr">@' + esc(C.INSTAGRAM) + '</span></div>'; return; }
     if (!list.length) { box.innerHTML = '<div class="empty">ما لقينا نتيجة. جرّب كلمة ثانية أو اختر «الكل».</div>'; return; }
-    box.innerHTML = '<div class="grid">' + list.map(card).join('') + '</div>';
+    var full = list.filter(function (b) { return !isMini(b); }), mini = list.filter(isMini);
+    box.innerHTML = (full.length ? '<div class="grid">' + full.map(card).join('') + '</div>' : '') +
+      (mini.length ? '<div class="more' + (full.length ? '' : ' first') + '"><h3>أعمال أكثر من ' + esc(AREA.name) + '</h3><p>تواصل معهم مباشرة، واسألهم عن اللي تبغاه.</p><div class="minis">' + mini.map(miniCard).join('') + '</div></div>' : '');
     motion(box);
   }
+  /* one contact button: WhatsApp → order link (Instagram…) → call */
+  function contactBtn(b, cls) {
+    var sample = v(b, 'الحالة') === 'مثال', num = waNumber(v(b, 'واتساب')), ol = orderInfo(b), callNum = waNumber(v(b, 'رقم الاتصال'));
+    var T = ' aria-label="LBL ' + esc(v(b, 'اسم النشاط')) + '" data-c="' + esc(v(b, 'الرمز')) + '"' + (sample ? ' data-sample="1"' : '');
+    if (num) return '<a class="' + cls + '" data-track="wa"' + T.replace('LBL', 'واتساب') + ' href="' + esc(waLink(num, C.WA_PREFILL || '')) + '" target="_blank" rel="noopener">' + I.wa + ' واتساب</a>';
+    if (ol) return '<a class="' + cls + ' btn-order" data-track="link"' + T.replace('LBL', esc(ol.item)) + ' data-i="' + esc(ol.item) + '" href="' + esc(ol.url) + '" target="_blank" rel="noopener">' + ol.icon + ' ' + esc(ol.item) + '</a>';
+    if (callNum) return '<a class="' + cls + ' btn-order" data-track="call"' + T.replace('LBL', 'اتصال') + ' href="tel:+' + esc(callNum) + '">' + I.call.replace('#0D3B66', 'currentColor') + ' اتصال</a>';
+    return '';
+  }
+  function miniCard(b) {
+    var slug = v(b, 'الرمز'), sample = v(b, 'الحالة') === 'مثال', lg = bizLogo(b);
+    return '<div class="mini"><a class="go" href="#' + esc(slug) + '"><span class="ph"><img loading="lazy" src="' + esc(photo(v(b, 'صورة الغلاف'), 'صورة الغلاف', tint(v(b, 'القسم')), soon(b))) + '" alt="">' +
+      (sample ? '<span class="badge sample">مثال</span>' : !isLive(b) ? '<span class="badge sample">مخفي · معاينة</span>' : '') + '</span>' +
+      '<span class="mlogo" aria-hidden="true">' + esc(v(b, 'اسم النشاط').replace(/[«»(]/g, '').charAt(0)) + (lg ? '<img loading="lazy" src="' + esc(lg) + '" alt="" onerror="this.remove()">' : '') + '</span>' +
+      '<span class="name">' + esc(v(b, 'اسم النشاط')) + '</span></a>' + contactBtn(b, 'btn-wa mbtn') + '</div>';
+  }
+  // three products on a full card: photo + price, best seller first
+  function peek(slug) {
+    var p = (DATA.products[slug] || []).filter(function (x) { return v(x, 'الصورة') && priceNum(v(x, 'السعر')) != null; });
+    if (p.length < 3) return '';
+    p = p.slice().sort(function (a, b) { return yes(v(b, 'الأكثر طلبًا')) - yes(v(a, 'الأكثر طلبًا')); }).slice(0, 3);
+    return '<span class="peek">' + p.map(function (x) { return '<span><img loading="lazy" src="' + esc(photo(v(x, 'الصورة'))) + '" alt="' + esc(v(x, 'اسم المنتج')) + '"><b>' + esc(price(v(x, 'السعر'))) + '</b></span>'; }).join('') + '</span>';
+  }
+  (function () {
+    var st = document.createElement('style');
+    st.textContent =
+      '#results .card .ph{aspect-ratio:1/1;overflow:hidden}#results .card .ph img{position:absolute;inset:0;object-position:50% 62%}' +
+      '.peek{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.peek>span{display:block;text-align:center}' +
+      '.peek img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;background:var(--tint)}.peek b{display:block;font-family:var(--hand);font-size:14px;color:var(--deep);margin-top:3px}' +
+      '.more{margin-top:40px;padding-top:26px;border-top:1px solid var(--border)}.more.first{margin-top:0;padding-top:0;border-top:0}' +
+      '.more h3{margin:0;font-family:var(--hand);font-weight:700;font-size:21px;color:var(--deep);line-height:1.4}.more p{color:var(--muted);font-size:15px}' +
+      '.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}' +
+      '.mini{background:var(--foam);border:1px solid var(--border);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;padding-bottom:10px}' +
+      '.mini .go{color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:center;flex:1}' +
+      '.mini .ph{display:block;width:100%;aspect-ratio:4/3;background:var(--tint);position:relative;overflow:hidden}.mini .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
+      '.mini .badge.sample{font-size:12px;padding:2px 9px;top:8px;inset-inline-start:8px}' +
+      '.mlogo{width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--deep);color:var(--shallows);display:flex;align-items:center;justify-content:center;font-family:var(--hand);font-weight:700;font-size:20px;border:2px solid #fff;box-shadow:0 0 0 1px var(--border);margin-top:-24px;position:relative}.mlogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}' +
+      '.mini .name{font-family:var(--hand);font-weight:700;font-size:16px;color:var(--deep);line-height:1.45;text-align:center;padding:6px 8px 8px;overflow-wrap:anywhere}' +
+      '.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;max-width:460px}.plans>div{background:var(--foam);border:1.5px solid var(--border);border-radius:18px;padding:12px}.plans .full{border-color:var(--deep)}' +
+      '.plans b{display:block;font-family:var(--hand);color:var(--deep);font-size:17px;line-height:1.5}.plans em{display:block;font-style:normal;font-weight:700;color:var(--current);font-size:15px;margin-bottom:6px}' +
+      '.plans span{display:block;font-size:14px;line-height:1.5;color:var(--body);padding:5px 0;border-top:1px solid var(--border)}' +
+      '.deal{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px;max-width:600px;color:var(--body)}.deal li{display:flex;gap:10px;align-items:flex-start}.deal b{color:var(--deep)}.deal .drop{margin-top:7px}' +
+      '.btn-wa.mbtn{min-height:44px;margin:0 10px;font-size:15px;border-radius:13px;padding:0 10px}' +
+      '.idcard.small{align-items:center;text-align:center;padding-top:0}.idcard.small .mlogo{width:84px;height:84px;margin-top:-42px}.idcard.small h1{padding:12px 0}';
+    document.head.appendChild(st);
+  })();
   function card(b) {
     var slug = v(b, 'الرمز'), mp = minPrice(slug), sample = v(b, 'الحالة') === 'مثال';
     return '<a class="card" href="#' + esc(slug) + '"><div class="ph"><img loading="lazy" src="' + esc(photo(v(b, 'صورة الغلاف'), 'صورة الغلاف', tint(v(b, 'القسم')), soon(b))) + '" alt="' + esc(v(b, 'اسم النشاط')) + '">' +
       (sample ? '<span class="badge sample">صفحة مثال</span>' : !isLive(b) ? '<span class="badge sample">مخفي · معاينة</span>' : '') + '</div>' +
-      '<div class="body"><span class="cat">' + esc(types(b)[0] || v(b, 'القسم')) + (v(b, 'الحي') ? ' · ' + esc(v(b, 'الحي')) : '') + '</span>' + (bizLogo(b) ? '<span class="nrow"><img class="blogo" loading="lazy" src="' + esc(bizLogo(b)) + '" alt="" onerror="this.remove()"><span class="name">' + esc(v(b, 'اسم النشاط')) + '</span></span>' : '<span class="name">' + esc(v(b, 'اسم النشاط')) + '</span>') + '<span class="line">' + esc(v(b, 'سطر تعريفي')) + '</span>' +
+      '<div class="body"><span class="cat">' + esc(types(b)[0] || v(b, 'القسم')) + (v(b, 'الحي') ? ' · ' + esc(v(b, 'الحي')) : '') + '</span>' + (bizLogo(b) ? '<span class="nrow"><img class="blogo" loading="lazy" src="' + esc(bizLogo(b)) + '" alt="" onerror="this.remove()"><span class="name">' + esc(v(b, 'اسم النشاط')) + '</span></span>' : '<span class="name">' + esc(v(b, 'اسم النشاط')) + '</span>') + '<span class="line">' + esc(v(b, 'سطر تعريفي')) + '</span>' + peek(slug) +
       '<div class="meta">' + (v(b, 'تاريخ الزيارة') ? '<span class="badge">' + I.drop + ' تعاملنا معهم</span>' : '<span></span>') + (mp != null ? '<span class="from">من ' + mp + ' ر.س</span>' : '') + '</div></div></a>';
   }
   function bindHome() {
@@ -344,8 +433,27 @@
     document.getElementById('area').addEventListener('change', function (e) { if (e.target.value !== AREA_ID) location.href = '../' + e.target.value + '/'; });
   }
 
+  /* ---------- small page (v2.8): cover, logo, name, one contact button ---------- */
+  function renderMini(b) {
+    var name = v(b, 'اسم النشاط'), lg = bizLogo(b);
+    document.title = name + ' — «من بحر» · ' + AREA.name;
+    app.innerHTML = (v(b, 'الحالة') === 'مثال' ? '<div class="banner">صفحة مثال: للتوضيح فقط.</div>' : '') +
+      (PREVIEW && !isLive(b) ? '<div class="banner">معاينة: هذي الصفحة مخفية عن الناس. عشان تظهر، اكتب «منشور» في خانة «الحالة» في الشيت.</div>' : '') +
+      (PREVIEW && isLive(b) ? '<div class="banner">وضع المعاينة: الفتح والضغطات هنا ما تنحسب في التقرير.</div>' : '') +
+      '<div class="biz"><div class="topbar"><div class="row"><a class="icon-btn" href="#" aria-label="رجوع للرئيسية">' + I.back + '</a><a class="logo" href="#">' + logo() + '</a>' +
+        '<button class="icon-btn" type="button" id="share" aria-label="مشاركة الصفحة">' + I.share + '</button></div>' + WAVE_EDGE.replace('#F2FCFE', '#DDF7FB') + '</div>' +
+      '<div class="cover"><img src="' + esc(photo(v(b, 'صورة الغلاف'), 'صورة الغلاف', tint(v(b, 'القسم'), 0), soon(b))) + '" alt="' + esc(name) + '"></div>' +
+      '<div class="idcard small">' + '<span class="mlogo" aria-hidden="true">' + esc(name.replace(/[«»(]/g, '').charAt(0)) + (lg ? '<img src="' + esc(lg) + '" alt="شعار ' + esc(name) + '" onerror="this.remove()">' : '') + '</span>' + '<h1>' + esc(name) + '</h1></div>' +
+      '<div class="actions">' + contactBtn(b, 'btn-wa') + '</div>' +
+      '<div class="bfoot"><a href="#list">شوف باقي أعمال ' + esc(AREA.name) + '</a>' +
+        (siteWa('x') ? '<a href="' + esc(siteWa('بلاغ عن صفحة: ' + name + ' — ' + location.href)) + '" target="_blank" rel="noopener">بلّغ عن مشكلة (واتساب «من بحر»)</a>' : '') + '</div></div>';
+    document.getElementById('share').addEventListener('click', share);
+    window.scrollTo(0, 0); motion(app);
+  }
+
   /* ---------- business page (one template for every business) ---------- */
   function renderBiz(b) {
+    if (isMini(b)) { renderMini(b); return; }
     var slug = v(b, 'الرمز'), name = v(b, 'اسم النشاط'), cat = v(b, 'القسم');
     var book = v(b, 'نوع الزر') === 'احجز';
     var pre = C.WA_PREFILL || 'مرحبًا، شفت صفحتك على «من بحر»';
@@ -391,7 +499,7 @@
 
     app.innerHTML = (sample ? '<div class="banner">صفحة مثال: الصور والأسعار للتوضيح، وتُستبدل بعد جلسة التصوير الحقيقية.</div>' : '') +
       (PREVIEW && !isLive(b) ? '<div class="banner">معاينة: هذي الصفحة مخفية عن الناس. عشان تظهر، اكتب «منشور» في خانة «الحالة» في الشيت.</div>' : '') +
-      (PREVIEW && isLive(b) ? '<div class="banner">وضع المعاينة: الضغطات هنا ما تنحسب في التقرير.</div>' : '') +
+      (PREVIEW && isLive(b) ? '<div class="banner">وضع المعاينة: الفتح والضغطات هنا ما تنحسب في التقرير.</div>' : '') +
       '<div class="biz">' +
       '<div class="topbar"><div class="row"><a class="icon-btn" href="#" aria-label="رجوع للرئيسية">' + I.back + '</a><a class="logo" href="#">' + logo() + '</a>' +
         '<button class="icon-btn" type="button" id="share" aria-label="مشاركة الصفحة">' + I.share + '</button></div>' + WAVE_EDGE.replace('#F2FCFE', '#DDF7FB') + '</div>' +
@@ -450,7 +558,7 @@
   }
 
   /* ---------- motion (v1.4): calm, water-like, always skipped for reduced motion ---------- */
-  var REVEAL = '.eyebrow,.hero h1,.hero p.lead,.search,.trust3,.collage>div,.sec-head,.chips,.cat-card,.card,.step,.trust>div,.trust-items>div,.join,.faq details,' +
+  var REVEAL = '.eyebrow,.hero h1,.hero p.lead,.search,.trust3,.collage>div,.sec-head,.chips,.cat-card,.card,.mini,.step,.trust>div,.trust-items>div,.join,.faq details,' +
     '.idcard,.actions,.facts>div,.bsec>h2,.featured,.item,.how>div,.prefill,.gallery>div,.story,.checks,.underline,.empty';
   var io = (!REDUCED && 'IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
@@ -498,11 +606,25 @@
   function route() {
     var h = decodeURIComponent((location.hash || '').slice(1));
     var b = h && findBiz(h);
-    if (b) { enterView(); return renderBiz(b); }
+    if (b) { enterView(); renderBiz(b); trackOpen(b); return; }
     if (h === 'join' && !document.getElementById('join')) { renderHome('join'); return; }
     if (document.getElementById('results') && h) { var el = document.getElementById(h); if (el) { el.scrollIntoView({ behavior: 'smooth' }); return; } }
     enterView();
     renderHome(h && h !== 'top' ? h : null);
+    if (h && h !== 'top' && /^[a-z0-9\u0600-\u06FF-]+$/i.test(h) && !document.getElementById(h)) notFound(h);
+  }
+  // v2.6: a page that doesn't exist (typing mistake, or hidden: same words, so nothing is given away).
+  // If the word finds something in the search, show that; otherwise show every business.
+  function notFound(word) {
+    filter.cat = ''; filter.sub = ''; filter.q = word.replace(/-/g, ' ');
+    var hit = DATA.biz.some(matches);
+    if (!hit) filter.q = '';
+    renderHome('list');
+    var box = document.getElementById('results');
+    if (box) box.insertAdjacentHTML('beforebegin', '<p class="note" id="nopage" role="status" style="margin:0 0 16px">ما لقينا صفحة باسم «<bdi>' + esc(word) + '</bdi>». ' +
+      (hit ? 'يمكن تقصد:' : DATA.biz.length ? 'تأكد من الاسم، أو ابحث فوق.' : '') + '</p>');
+    var q = document.getElementById('q');
+    if (q) q.addEventListener('input', function () { var n = document.getElementById('nopage'); if (n) n.remove(); });
   }
 
   app.innerHTML = '<div class="status">جاري التحميل…</div>';

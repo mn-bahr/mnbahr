@@ -182,6 +182,9 @@
       var code = v(b, 'الرمز'), lc = code.toLowerCase(), name = v(b, 'اسم النشاط'), st = v(b, 'الحالة');
       var live = st !== 'مخفي' && st !== '';
       var mine = byCode[lc] || [];
+      // «نوع الصفحة» (v2.8): empty = full page, «أساسية» (or «بسيطة») = only name, logo, cover and contact button (same rule as the site)
+      var kind = v(b, 'نوع الصفحة').replace(/[«»"]/g, '').trim(), mini = /^(ال)?(صفحة )?(ال)?(أساسي|اساسي|بسيط)[ةه]?$/.test(kind);
+      if (kind && !mini) w.push('«نوع الصفحة» مكتوب «' + esc(kind) + '»، والموقع ما يعرفه، فالصفحة تظهر كاملة. اختر «أساسية» من القائمة، أو فضّي الخانة.');
       if (!code) x.push('خانة «الرمز» فاضية، فالصفحة ما تظهر أبدًا.');
       else if (!/^[a-z0-9-]+$/.test(code)) x.push('«الرمز» لازم يكون حروف إنجليزية صغيرة وأرقام و - بس، بدون مسافات. مثال: <code>umsara-sweets</code>');
       if (lc && codeCount[lc] > 1) x.push('نفس الرمز <code>' + esc(code) + '</code> مكتوب في أكثر من صف. كل نشاط له رمز خاص فيه.');
@@ -193,7 +196,7 @@
       else if (catNames.indexOf(cat) < 0) w.push('«القسم» مكتوب «' + esc(cat) + '» وهو مو واحد من الأقسام الثلاثة (' + catNames.map(esc).join('، ') + '). اختره من القائمة.');
       var area = v(b, 'المنطقة');
       if (area && area !== AREA.name && area !== AREA.id) x.push('«المنطقة» مكتوبة «' + esc(area) + '»، فالنشاط ما يظهر في صفحة ' + esc(AREA.name) + '.');
-      if (!v(b, 'سطر تعريفي')) w.push('خانة «سطر تعريفي» فاضية: جملة قصيرة تحت الاسم تفرق كثير.');
+      if (!mini && !v(b, 'سطر تعريفي')) w.push('خانة «سطر تعريفي» فاضية: جملة قصيرة تحت الاسم تفرق كثير.');
       var waRaw = v(b, 'واتساب'), wa = waNumber(waRaw), call = waNumber(v(b, 'رقم الاتصال'));
       if (waRaw && !wa) x.push('رقم الواتساب «' + esc(waRaw) + '» ما يشبه رقم جوال. اكتبه مثل: 0551234567');
       if (v(b, 'رقم الاتصال') && !call) x.push('«رقم الاتصال» ما يشبه رقم جوال.');
@@ -202,7 +205,8 @@
       if (!wa && !call && !ol && st !== 'مثال') (live ? x : w).push('ما فيه واتساب ولا رقم اتصال ولا رابط طلب، فزر الطلب ما يشتغل.');
       if (!v(b, 'صورة الغلاف')) w.push('ما فيه «صورة الغلاف»، فتظهر صورة مؤقتة.');
       var gal = list(v(b, 'صور المعرض'));
-      if (!gal.length) w.push('«صور المعرض» فاضية (الأفضل 4 إلى 8 صور).');
+      if (mini) { /* a small page shows no gallery */ }
+      else if (!gal.length) w.push('«صور المعرض» فاضية (الأفضل 4 إلى 8 صور).');
       else if (gal.length < 4) w.push('«صور المعرض» فيها ' + gal.length + ' بس. الأفضل 4 إلى 8.');
       else if (gal.length > 8) w.push('«صور المعرض» فيها ' + gal.length + '. الموقع يعرض أول 8 بس.');
       // whose photos? «مصدر الصور»: empty = taken by «من بحر», «تصويرهم» = a photographer's own work (same rule as the site)
@@ -211,21 +215,22 @@
       if (own && src !== 'تصويرهم') w.push('«مصدر الصور» مكتوب «' + esc(src) + '». الموقع يعتبرها من تصويرهم. اختر «تصويرهم» من القائمة، أو فضّي الخانة لو أنت اللي صوّرت.');
       if (own && !shooter) w.push('«مصدر الصور» يقول إن الصور من تصويرهم، والاستثناء للمصوّرين بس. لو أنت اللي صوّرت، فضّي الخانة. ولو هم مصوّرين، اكتب «تصوير» في خانة «النوع».');
       if (!own && shooter) w.push('واضح إنه نشاط تصوير، و«مصدر الصور» فاضي، فالصفحة تقول إن الصور من تصويرنا. لو الصور من تصويرهم، اختر «تصويرهم».');
-      if (st === 'منشور' && !v(b, 'تاريخ الزيارة')) w.push('«تاريخ الزيارة» فاضي، فما تظهر شارة «تعاملنا معهم». ' + (own ? 'اكتب فيه تاريخ اتفاقكم معهم.' : 'اكتب فيه تاريخ التصوير، سواء زرتهم أو استلمت المنتجات.'));
+      if (!mini && st === 'منشور' && !v(b, 'تاريخ الزيارة')) w.push('«تاريخ الزيارة» فاضي، فما تظهر شارة «تعاملنا معهم». ' + (own ? 'اكتب فيه تاريخ اتفاقكم معهم.' : 'اكتب فيه تاريخ التصوير، سواء زرتهم أو استلمت المنتجات.'));
       var map = v(b, 'رابط الموقع');
       if (map && !/^https:\/\//.test(map)) w.push('«رابط الموقع» لازم يبدأ بـ https://');
-      if (!mine.length) w.push('ما له ولا منتج في صفحة «المنتجات»، فتظهر «القائمة تُضاف قريبًا».');
+      if (!mini && !mine.length) w.push('ما له ولا منتج في صفحة «المنتجات»، فتظهر «القائمة تُضاف قريبًا».');
       var best = mine.filter(function (p) { return yes(v(p, 'الأكثر طلبًا')); });
-      if (best.length > 1) w.push('فيه ' + best.length + ' منتجات «الأكثر طلبًا». يظهر الأول بس (' + esc(v(best[0], 'اسم المنتج')) + '). خلّه واحد.');
+      if (!mini && best.length > 1) w.push('فيه ' + best.length + ' منتجات «الأكثر طلبًا». يظهر الأول بس (' + esc(v(best[0], 'اسم المنتج')) + '). خلّه واحد.');
       mine.forEach(function (p) {
         var pn = v(p, 'اسم المنتج');
         if (!pn) x.push('صف ' + p._row + ' في «المنتجات»: «اسم المنتج» فاضي، فما يظهر.');
-        else if (!v(p, 'السعر')) w.push('«' + esc(pn) + '» بدون سعر، فيظهر «السعر عند الطلب».');
+        else if (!mini && !v(p, 'السعر')) w.push('«' + esc(pn) + '» بدون سعر، فيظهر «السعر عند الطلب».');
       });
       phs += photoItem(v(b, 'صورة الغلاف'), 'الغلاف');
-      gal.forEach(function (g, i) { phs += photoItem(g, 'المعرض ' + (i + 1)); });
+      if (!mini) gal.forEach(function (g, i) { phs += photoItem(g, 'المعرض ' + (i + 1)); });
       phs += photoItem(v(b, 'الشعار') || v(b, 'شعار') || v(b, 'اللوقو') || v(b, 'لوقو'), 'الشعار');
-      mine.forEach(function (p) { phs += photoItem(v(p, 'الصورة'), 'صورة «' + v(p, 'اسم المنتج') + '»'); });
+      if (mini && mine.length) phs += '<li class="ok"><i>✓</i><span>منتجاته (' + mine.length + ') محفوظة ومخفية. ترجع تظهر لما تفضّي خانة «نوع الصفحة».</span></li>';
+      if (!mini) mine.forEach(function (p) { phs += photoItem(v(p, 'الصورة'), 'صورة «' + v(p, 'اسم المنتج') + '»'); });
 
       live = live && !!code && !!name && !(area && area !== AREA.name && area !== AREA.id);
       if (live) totals.live++; else totals.hidden++;
@@ -236,7 +241,7 @@
       var items = x.map(function (t) { return '<li class="x"><i>✕</i><span>' + t + '</span></li>'; }).join('') +
         w.map(function (t) { return '<li class="w"><i>!</i><span>' + t + '</span></li>'; }).join('') +
         (!x.length && !w.length ? '<li class="ok"><i>✓</i><span>البيانات كاملة.</span></li>' : '') + phs;
-      return '<div class="t-biz' + (x.length ? ' bad' : '') + '"><div class="hd"><b>' + esc(name || '(بدون اسم)') + ' <code>' + esc(code) + '</code></b>' + pill + '</div>' + links +
+      return '<div class="t-biz' + (x.length ? ' bad' : '') + '"><div class="hd"><b>' + esc(name || '(بدون اسم)') + ' <code>' + esc(code) + '</code></b><span>' + (mini ? '<span class="t-pill off">صفحة أساسية</span> ' : '') + pill + '</span></div>' + links +
         '<ul class="t-list">' + items + '</ul></div>';
     });
 

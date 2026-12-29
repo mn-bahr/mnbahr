@@ -1,2 +1,38 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>الصفحة غير موجودة — «من بحر»</title><link rel="stylesheet" href="/assets/style.css"></head>
-<body><div class="status"><h1 class="hand" style="color:#0D3B66">الصفحة غير موجودة</h1><p>يمكن الرابط تغيّر. <a href="/bahra/">ارجع لأعمال بحرة</a></p></div></body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>«من بحر»</title>
+<meta name="theme-color" content="#0D3B66">
+<link rel="icon" href="/assets/drop.svg" type="image/svg+xml">
+<!-- v2.6 short addresses: mnbahr.com/CODE opens that business's page (CODE = «الرمز» in the sheet).
+     v2.7: leaves a short note for that page, so its opening is counted as "came by the short address".
+     GitHub shows this file for every address that has no file of its own, so new businesses need nothing here.
+     It never checks the sheet itself: the area page does, so hidden pages stay hidden. -->
+<script src="/assets/config.js"></script>
+<script>
+(function () {
+  var areas = ((window.MNB || {}).AREAS || []).filter(function (a) { return a.live; }).map(function (a) { return a.id; });
+  if (!areas.length) areas = ['bahra'];
+  var parts;
+  try { parts = decodeURIComponent(location.pathname).toLowerCase().split('/').filter(Boolean); } catch (e) { return; }
+  var area = areas[0];
+  if (parts.length === 2 && areas.indexOf(parts[0]) >= 0) area = parts.shift();   // mnbahr.com/bahra/CODE works too
+  if (parts.length !== 1) return;
+  var code = parts[0].replace(/[.,،؛!؟]+$/, '').trim().replace(/[\s_]+/g, '-');
+  if (!/^[a-z0-9\u0600-\u06FF-]{1,60}$/.test(code)) return;                        // files and odd addresses: "not found" below
+  document.documentElement.className = 'going';
+  var preview = /[?&]preview(=|&|$)/.test(location.search) ? '?preview' : '';
+  if (!preview) { try { sessionStorage.setItem('mnb-short', code); } catch (e) {} }
+  location.replace('/' + area + '/' + preview + '#' + encodeURIComponent(code));
+})();
+</script>
+<link rel="stylesheet" href="/assets/style.css">
+<style>.wait{display:none}.going .wait{display:block}.going .nf{display:none}</style>
+</head>
+<body>
+<div class="status wait">جاري التحميل…</div>
+<div class="status nf"><h1 class="hand" style="color:#0D3B66">الصفحة غير موجودة</h1><p>يمكن الرابط تغيّر. <a href="/bahra/">ارجع لأعمال بحرة</a></p></div>
+</body>
+</html>

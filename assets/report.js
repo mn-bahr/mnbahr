@@ -67,8 +67,8 @@
 
   function stats(code, month) {
     var m = (S.data[code] || {})[month] || { wa: 0, call: 0, link: 0, items: {} };
-    var link = m.link || 0;
-    return { wa: m.wa || 0, call: m.call || 0, link: link, total: (m.wa || 0) + (m.call || 0) + link, items: m.items || {} };
+    var link = m.link || 0, short = m.short || 0; // v2.7: page openings = view + short (short = mnbahr.com/CODE)
+    return { wa: m.wa || 0, call: m.call || 0, link: link, total: (m.wa || 0) + (m.call || 0) + link, open: (m.view || 0) + short, short: short, items: m.items || {} };
   }
   function trend(now, before) {
     if (!before) return now ? '<span class="r-up">أول شهر</span>' : '';
@@ -86,7 +86,7 @@
     var name = S.names[S.code] || S.code;
     var nocount = store('mnb-nocount') === '1';
 
-    var all = S.codes.map(function (c) { var s = stats(c, S.month); return '<tr><td>' + esc(S.names[c] || c) + '</td><td>' + s.wa + '</td><td>' + s.call + '</td><td>' + s.link + '</td><td><b>' + s.total + '</b></td></tr>'; }).join('');
+    var all = S.codes.map(function (c) { var s = stats(c, S.month); return '<tr><td>' + esc(S.names[c] || c) + '</td><td>' + s.open + '</td><td>' + s.wa + '</td><td>' + s.call + '</td><td>' + s.link + '</td><td><b>' + s.total + '</b></td></tr>'; }).join('');
 
     root.innerHTML =
       '<div class="r-controls"><label>النشاط <select id="code">' + S.codes.map(function (c) { return '<option value="' + esc(c) + '"' + (c === S.code ? ' selected' : '') + '>' + esc(S.names[c] || c) + '</option>'; }).join('') + '</select></label>' +
@@ -97,16 +97,19 @@
         '<div class="r-body">' +
           '<p class="r-month">' + monthLabel(S.month) + '</p>' +
           '<h1 class="hand">' + esc(name) + '</h1>' +
-          '<div class="r-big"><b>' + cur.total + '</b><span>ضغطة على أزرار التواصل في صفحتكم على «من بحر»</span>' + trend(cur.total, prev.total) + '</div>' +
+          (cur.open ? '<div class="r-big"><b>' + cur.open + '</b><span>مرة انفتحت صفحتكم على «من بحر»</span>' +
+            (cur.short ? '<span>منها ' + cur.short + ' من عنوانكم القصير <bdi dir="ltr">' + esc(C.DOMAIN || 'mnbahr.com') + '/' + esc(S.code) + '</bdi></span>' : '') + trend(cur.open, prev.open) + '</div>' +
+            '<div class="r-tiles"><div style="grid-column:1/-1"><span>ضغطات على أزرار التواصل</span><b>' + cur.total + '</b>' + (prev.total ? trend(cur.total, prev.total) : '') + '</div></div>'
+          : '<div class="r-big"><b>' + cur.total + '</b><span>ضغطة على أزرار التواصل في صفحتكم على «من بحر»</span>' + trend(cur.total, prev.total) + '</div>') +
           '<div class="r-tiles"><div><span>واتساب</span><b>' + cur.wa + '</b></div><div><span>اتصال</span><b>' + cur.call + '</b></div>' + (cur.link ? '<div style="grid-column:1/-1"><span>رابط الطلب (انستقرام، جاهز…)</span><b>' + cur.link + '</b></div>' : '') + '</div>' +
           (top.length ? '<div class="r-top3"><p>أكثر المنتجات طلبًا عبر واتساب</p>' + top.map(function (t, i) { return '<div><span class="n">' + (i + 1) + '</span><span>' + esc(t[0]) + '</span><b>' + t[1] + '</b></div>'; }).join('') + '</div>' : '') +
-          '<p class="r-note">الأرقام = عدد مرات الضغط على أزرار التواصل (مرة وحدة لكل جهاز في اليوم). الطلبات الفعلية تعرفونها من الرسائل اللي تبدأ بـ «' + esc(C.WA_PREFILL || 'مرحبًا، شفت صفحتك على «من بحر»') + '».</p>' +
+          '<p class="r-note">' + (cur.open ? 'فتح الصفحة والضغط على كل زر ينحسب مرة وحدة لكل جهاز في اليوم.' : 'الأرقام = عدد مرات الضغط على أزرار التواصل (مرة وحدة لكل جهاز في اليوم).') + ' الطلبات الفعلية تعرفونها من الرسائل اللي تبدأ بـ «' + esc(C.WA_PREFILL || 'مرحبًا، شفت صفحتك على «من بحر»') + '».</p>' +
         '</div>' +
         '<div class="r-foot"><span dir="ltr">' + esc(C.DOMAIN || 'mnbahr.com') + '</span><span dir="ltr">@' + esc(C.INSTAGRAM || 'mn.bahr') + '</span></div>' +
       '</div>' +
       '<p class="r-hint">خذ لقطة شاشة للبطاقة وأرسلها لصاحب النشاط على واتساب.' + (S.updated ? ' آخر تحديث: ' + esc(S.updated) : '') + '</p>' +
 
-      '<div class="r-panel"><h2 class="hand">كل المشاريع · ' + monthLabel(S.month) + '</h2><table class="r-table"><thead><tr><th>النشاط</th><th>واتساب</th><th>اتصال</th><th>رابط</th><th>المجموع</th></tr></thead><tbody>' + all + '</tbody></table>' +
+      '<div class="r-panel"><h2 class="hand">كل المشاريع · ' + monthLabel(S.month) + '</h2><table class="r-table"><thead><tr><th>النشاط</th><th>فتح الصفحة</th><th>واتساب</th><th>اتصال</th><th>رابط</th><th>مجموع الضغطات</th></tr></thead><tbody>' + all + '</tbody></table>' +
         '<div class="r-actions"><button type="button" class="chip" id="nc" aria-pressed="' + nocount + '">' + (nocount ? '✓ ضغطاتي من هذا الجهاز ما تنحسب' : 'لا تحسب ضغطاتي من هذا الجهاز') + '</button>' +
         '<button type="button" class="chip" id="out">خروج</button></div></div>';
 
