@@ -4,7 +4,8 @@
    + v2.6: search finds the business code; a short address mnbahr.com/CODE (see 404.html) that matches nothing says so
    + v2.7: counts page openings, see trackOpen
    + v2.8: two sections, full cards on top and small listings below, column «نوع الصفحة», see isMini
-   + v3.3: short joining section with the two choices side by side, matches agreement version 3; the details go by WhatsApp). Reads businesses from Google Sheets, renders
+   + v3.3: short joining section with the two choices side by side, matches agreement version 3; the details go by WhatsApp;
+   + v3.4: products are delivered or picked up). Reads businesses from Google Sheets, renders
    the area home page and one business-page template. No build step needed. */
 (function () {
   'use strict';
@@ -239,7 +240,7 @@
         step(3, 'اطلب منهم مباشرة', 'تتفق مع صاحب النشاط على الطلب والاستلام والدفع.') + '</div></div></section>' +
       '<section id="trust"><div class="wrap"><div class="trust"><div><h2>ليش تثق في «من بحر»؟<br><span>لأننا نتعامل معهم بأنفسنا.</span></h2>' +
         '<p>«من بحر» مشروع من ' + esc(AREA.name) + '، هدفه يرجّع الحركة لأعمال بيوتنا. ما نضيف أي نشاط قبل ما نتعامل مع صاحبه مباشرة، ' + (mixed ? 'ونعرض شغله الحقيقي' : 'ونصوّر منتجه الحقيقي') + '، وناخذ الأسعار منه.</p><p>كل طلب منك يدعم بيتًا من بيوت ' + esc(AREA.name) + '.</p></div>' +
-        '<div class="trust-items"><div><b>تعامل مباشر وتصوير</b><span>صاحب النشاط يوصّل لنا منتجاته أو نزوره، ونصوّرها بأنفسنا' + (small ? '.' : '، ونكتب التاريخ في صفحته.') + (mixed ? ' والمصوّرين نعرض صورهم هم، ومكتوب هذا في صفحتهم.' : '') + '</span></div><div><b>أسعار معلنة</b><span>' + (small ? 'كل منتج معروض معه سعره أو «يبدأ من»، بدون مفاجآت.' : 'كل صفحة فيها أسعار أو «يبدأ من»، بدون مفاجآت.') + '</span></div><div><b>تقييمات حقيقية فقط</b><span>ما ننشر رأي إلا من طلب فعلي، ولا نكتب تقييمات من عندنا.</span></div><div><b>تبليغ بضغطة</b><span>صار شي غلط؟ بلّغنا من أي صفحة، ونتابع بأنفسنا.</span></div></div></div></div></section>' +
+        '<div class="trust-items"><div><b>تعامل مباشر وتصوير</b><span>صاحب النشاط يوصّل لنا منتجاته أو نستلمها من عنده، ونصوّرها بأنفسنا' + (small ? '.' : '، ونكتب التاريخ في صفحته.') + (mixed ? ' والمصوّرين نعرض صورهم هم، ومكتوب هذا في صفحتهم.' : '') + '</span></div><div><b>أسعار معلنة</b><span>' + (small ? 'كل منتج معروض معه سعره أو «يبدأ من»، بدون مفاجآت.' : 'كل صفحة فيها أسعار أو «يبدأ من»، بدون مفاجآت.') + '</span></div><div><b>تقييمات حقيقية فقط</b><span>ما ننشر رأي إلا من طلب فعلي، ولا نكتب تقييمات من عندنا.</span></div><div><b>تبليغ بضغطة</b><span>صار شي غلط؟ بلّغنا من أي صفحة، ونتابع بأنفسنا.</span></div></div></div></div></section>' +
       '<section id="join"><div class="wrap"><div class="join"><div><span class="badge">لأصحاب الأعمال المنزلية</span><h2>عندك مشروع من البيت؟<br>نصوّره ونسوّي له صفحة.</h2>' +
         '<ul class="deal">' +
           '<li>' + I.drop + '<span><b>التصوير بدون أي مبلغ.</b> توصّل منتجاتك، وتترك لنا قطعة تختارها.</span></li>' +
