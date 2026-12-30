@@ -70,6 +70,16 @@
     var link = m.link || 0, short = m.short || 0; // v2.7: page openings = view + short (short = mnbahr.com/CODE)
     return { wa: m.wa || 0, call: m.call || 0, link: link, total: (m.wa || 0) + (m.call || 0) + link, open: (m.view || 0) + short, short: short, items: m.items || {} };
   }
+  // v3.5: the card opens with one friendly sentence. The counter knows visits and presses, not people:
+  // never write "40 people", or that the same visitors pressed the button.
+  function times(n) { return n === 1 ? 'مرة وحدة' : n === 2 ? 'مرتين' : n + (few(n) ? ' مرات' : ' مرة'); }
+  function few(n) { var h = n % 100; return h >= 3 && h <= 10; }
+  function say(s, month) {
+    var m = 'في ' + MONTHS[(+month.split('-')[1]) - 1] + '، ';
+    if (s.open) return m + 'زار الناس صفحتكم ' + times(s.open) + (s.total ? '، وضغطوا زر التواصل معكم ' + times(s.total) : '') + '.';
+    if (s.total) return m + 'ضغط الناس زر التواصل معكم ' + times(s.total) + '.';
+    return m + 'ما وصلت صفحتكم زيارات بعد.';
+  }
   function trend(now, before) {
     if (!before) return now ? '<span class="r-up">أول شهر</span>' : '';
     var d = now - before, pct = Math.round(Math.abs(d) / before * 100);
@@ -93,17 +103,18 @@
       '<label>الشهر <select id="month">' + mlist.map(function (m) { return '<option value="' + m + '"' + (m === S.month ? ' selected' : '') + '>' + monthLabel(m) + '</option>'; }).join('') + '</select></label></div>' +
 
       '<div class="r-card" id="card">' +
-        '<div class="r-top"><div class="logo">' + logo() + '</div><span>تقرير شهري</span></div>' +
+        '<div class="r-top"><div class="logo">' + logo() + '</div><span>التفاعل على صفحتكم</span></div>' +
         '<div class="r-body">' +
           '<p class="r-month">' + monthLabel(S.month) + '</p>' +
           '<h1 class="hand">' + esc(name) + '</h1>' +
-          (cur.open ? '<div class="r-big"><b>' + cur.open + '</b><span>مرة انفتحت صفحتكم على «من بحر»</span>' +
+          '<p class="hand" style="font-size:19px;font-weight:600;line-height:1.7;color:var(--deep)">' + esc(say(cur, S.month)) + '</p>' +
+          (cur.open ? '<div class="r-big"><b>' + cur.open + '</b><span>' + (few(cur.open) ? 'زيارات' : 'زيارة') + ' لصفحتكم على «من بحر»</span>' +
             (cur.short ? '<span>منها ' + cur.short + ' من عنوانكم القصير <bdi dir="ltr">' + esc(C.DOMAIN || 'mnbahr.com') + '/' + esc(S.code) + '</bdi></span>' : '') + trend(cur.open, prev.open) + '</div>' +
-            '<div class="r-tiles"><div style="grid-column:1/-1"><span>ضغطات على أزرار التواصل</span><b>' + cur.total + '</b>' + (prev.total ? trend(cur.total, prev.total) : '') + '</div></div>'
-          : '<div class="r-big"><b>' + cur.total + '</b><span>ضغطة على أزرار التواصل في صفحتكم على «من بحر»</span>' + trend(cur.total, prev.total) + '</div>') +
+            '<div class="r-tiles"><div style="grid-column:1/-1"><span>ضغطوا زر التواصل معكم</span><b>' + cur.total + '</b>' + (prev.total ? trend(cur.total, prev.total) : '') + '</div></div>'
+          : '<div class="r-big"><b>' + cur.total + '</b><span>' + (few(cur.total) ? 'مرات' : 'مرة') + ' ضغطوا زر التواصل معكم من «من بحر»</span>' + trend(cur.total, prev.total) + '</div>') +
           '<div class="r-tiles"><div><span>واتساب</span><b>' + cur.wa + '</b></div><div><span>اتصال</span><b>' + cur.call + '</b></div>' + (cur.link ? '<div style="grid-column:1/-1"><span>رابط الطلب (انستقرام، جاهز…)</span><b>' + cur.link + '</b></div>' : '') + '</div>' +
-          (top.length ? '<div class="r-top3"><p>أكثر المنتجات طلبًا عبر واتساب</p>' + top.map(function (t, i) { return '<div><span class="n">' + (i + 1) + '</span><span>' + esc(t[0]) + '</span><b>' + t[1] + '</b></div>'; }).join('') + '</div>' : '') +
-          '<p class="r-note">' + (cur.open ? 'فتح الصفحة والضغط على كل زر ينحسب مرة وحدة لكل جهاز في اليوم.' : 'الأرقام = عدد مرات الضغط على أزرار التواصل (مرة وحدة لكل جهاز في اليوم).') + ' الطلبات الفعلية تعرفونها من الرسائل اللي تبدأ بـ «' + esc(C.WA_PREFILL || 'مرحبًا، شفت صفحتك على «من بحر»') + '».</p>' +
+          (top.length ? '<div class="r-top3"><p>أكثر المنتجات اللي ضغطوا زر طلبها</p>' + top.map(function (t, i) { return '<div><span class="n">' + (i + 1) + '</span><span>' + esc(t[0]) + '</span><b>' + t[1] + '</b></div>'; }).join('') + '</div>' : '') +
+          '<p class="r-note">' + (cur.open ? 'نحسب زيارة الصفحة وكل زر مرة وحدة لكل جهاز في اليوم.' : 'نحسب كل زر مرة وحدة لكل جهاز في اليوم.') + ' الطلبات الفعلية تعرفونها من الرسائل اللي تبدأ بـ «' + esc(C.WA_PREFILL || 'مرحبًا، شفت صفحتك على «من بحر»') + '».</p>' +
         '</div>' +
         '<div class="r-foot"><span dir="ltr">' + esc(C.DOMAIN || 'mnbahr.com') + '</span><span dir="ltr">@' + esc(C.INSTAGRAM || 'mn.bahr') + '</span></div>' +
       '</div>' +
