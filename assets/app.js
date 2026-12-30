@@ -5,12 +5,17 @@
    + v2.7: counts page openings, see trackOpen
    + v2.8: two sections, full cards on top and small listings below, column «نوع الصفحة», see isMini
    + v3.3: short joining section with the two choices side by side, matches agreement version 3; the details go by WhatsApp;
-   + v3.4: products are delivered or picked up). Reads businesses from Google Sheets, renders
+   + v3.4: products are delivered or picked up;
+   + v3.5: product limit per shoot (SHOOT_FIRST, SHOOT_SUB), unlimited listing: products without a photo show as short rows, long menus get group buttons). Reads businesses from Google Sheets, renders
    the area home page and one business-page template. No build step needed. */
 (function () {
   'use strict';
   var C = window.MNB || {};
   var AREA_ID = window.MNB_AREA || 'bahra';
+  /* v3.5: how many products a shoot covers. This is the ONLY place to change the numbers: the joining section follows them. */
+  var SHOOT_FIRST = 4;  // the first shoot, free for everyone
+  var SHOOT_SUB = 4;    // subscribers, every two months
+  function nProducts(n) { return n + (n >= 3 && n <= 10 ? ' منتجات' : ' منتج'); }
   var AREA = (C.AREAS || []).filter(function (a) { return a.id === AREA_ID; })[0] || { id: AREA_ID, name: AREA_ID };
   var LOGO = window.MNB_LOGO || '../assets/min-bahr-logo-light.svg';
   var LOGO_PNG = window.MNB_LOGO_PNG || '../assets/min-bahr-logo-on-navy.png';
@@ -243,10 +248,10 @@
         '<div class="trust-items"><div><b>تعامل مباشر وتصوير</b><span>صاحب النشاط يوصّل لنا منتجاته أو نستلمها من عنده، ونصوّرها بأنفسنا' + (small ? '.' : '، ونكتب التاريخ في صفحته.') + (mixed ? ' والمصوّرين نعرض صورهم هم، ومكتوب هذا في صفحتهم.' : '') + '</span></div><div><b>أسعار معلنة</b><span>' + (small ? 'كل منتج معروض معه سعره أو «يبدأ من»، بدون مفاجآت.' : 'كل صفحة فيها أسعار أو «يبدأ من»، بدون مفاجآت.') + '</span></div><div><b>تقييمات حقيقية فقط</b><span>ما ننشر رأي إلا من طلب فعلي، ولا نكتب تقييمات من عندنا.</span></div><div><b>تبليغ بضغطة</b><span>صار شي غلط؟ بلّغنا من أي صفحة، ونتابع بأنفسنا.</span></div></div></div></div></section>' +
       '<section id="join"><div class="wrap"><div class="join"><div><span class="badge">لأصحاب الأعمال المنزلية</span><h2>عندك مشروع من البيت؟<br>نصوّره ونسوّي له صفحة.</h2>' +
         '<ul class="deal">' +
-          '<li>' + I.drop + '<span><b>التصوير بدون أي مبلغ.</b> توصّل منتجاتك، وتترك لنا قطعة تختارها.</span></li>' +
+          '<li>' + I.drop + '<span><b>التصوير بدون أي مبلغ.</b> تختار لين ' + nProducts(SHOOT_FIRST) + ' تبرزها، توصّلها لنا، وتترك لنا قطعة من اختيارك.</span></li>' +
           '<li>' + I.drop + '<span><b>صفحة كاملة باسمك،</b> وريل جاهز تنشره في حسابك.</span></li>' +
           '<li>' + I.drop + '<span><b>أول شهر مجاني.</b> وبعده تختار:</span></li></ul>' +
-        '<div class="plans"><div class="full"><b>صفحة كاملة</b><em>49 ريال في الشهر</em><span>منتجاتك وأسعارك وصورك</span><span>ريل جديد كل شهرين</span><span>تقرير بعدد الضغطات</span></div>' +
+        '<div class="plans"><div class="full"><b>صفحة كاملة</b><em>49 ريال في الشهر</em><span>كل منتجاتك وأسعارها، بدون حد</span><span>كل شهرين: ريل، وتصوير لين ' + nProducts(SHOOT_SUB) + '</span><span>نوريك كيف التفاعل على صفحتك</span></div>' +
           '<div><b>صفحة أساسية</b><em>مجانية</em><span>اسمك وشعارك</span><span>صورة الغلاف</span><span>زر التواصل</span></div></div>' +
         '<p class="note">وباقي التفاصيل نرسلها لك على واتساب.</p>' +
         '<div class="pills"><span>صور احترافية</span><span>زبائن من حيّك</span><span>الوجه اختياري</span></div></div>' +
@@ -408,6 +413,9 @@
       '.plans b{display:block;font-family:var(--hand);color:var(--deep);font-size:17px;line-height:1.5}.plans em{display:block;font-style:normal;font-weight:700;color:var(--current);font-size:15px;margin-bottom:6px}' +
       '.plans span{display:block;font-size:14px;line-height:1.5;color:var(--body);padding:5px 0;border-top:1px solid var(--border)}' +
       '.deal{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px;max-width:600px;color:var(--body)}.deal li{display:flex;gap:10px;align-items:flex-start}.deal b{color:var(--deep)}.deal .drop{margin-top:7px}' +
+      '.hero-body>*{min-width:0}.trust{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}' +
+      '.item.txt{padding:12px 14px;border-radius:18px;margin-bottom:8px}.item.txt .in{flex-flow:row wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}.item.txt .nm{flex:1 1 90px;min-width:0;overflow-wrap:anywhere}.item.txt .ds{order:3;flex:1 0 100%}.group-title{scroll-margin-top:64px}' +
+      '.jump{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:8px 16px;background:var(--bg-jump,#F2FCFE);scrollbar-width:none}.jump::-webkit-scrollbar{display:none}.jump .chip{flex:none}' +
       '.btn-wa.mbtn{min-height:44px;margin:0 10px;font-size:15px;border-radius:13px;padding:0 10px}' +
       '.idcard.small{align-items:center;text-align:center;padding-top:0}.idcard.small .mlogo{width:84px;height:84px;margin-top:-42px}.idcard.small h1{padding:12px 0}';
     document.head.appendChild(st);
@@ -464,7 +472,10 @@
     if (!num && v(b, 'الحالة') === 'مثال') num = waNumber(C.SITE_WHATSAPP);
     var wa = waLink(num, pre);
     var items = DATA.products[slug] || [];
-    var best = items.filter(function (p) { return yes(v(p, 'الأكثر طلبًا')); })[0];
+    // v3.5: once a page has real product photos, a product without one shows as a short row (name, price, button), never a stand-in picture
+    var hasPics = items.some(function (p) { return v(p, 'الصورة'); });
+    function plain(p) { return hasPics && !v(p, 'الصورة'); }
+    var best = items.filter(function (p) { return yes(v(p, 'الأكثر طلبًا')) && !plain(p); })[0];
     var mp = minPrice(slug);
     var sample = v(b, 'الحالة') === 'مثال';
     var visited = v(b, 'تاريخ الزيارة'), own = ownPhotos(b);
@@ -472,6 +483,8 @@
 
     var groups = [], gmap = {};
     items.forEach(function (p) { var g = v(p, 'المجموعة') || (book ? 'الخدمات والباقات' : 'القائمة'); if (!gmap[g]) { gmap[g] = []; groups.push(g); } gmap[g].push(p); });
+    groups.forEach(function (g) { gmap[g] = gmap[g].filter(function (p) { return !plain(p); }).concat(gmap[g].filter(plain)); }); // photos first, sheet order kept
+    var jump = items.length > 8 && groups.length > 1;
     var facts = [['أوقات العمل', v(b, 'أوقات العمل')], [book ? 'الحجز المسبق' : 'الطلب المسبق', v(b, 'الطلب المسبق')], ['الاستلام والتوصيل', v(b, 'الاستلام والتوصيل')], ['الدفع', v(b, 'طرق الدفع')]].filter(function (f) { return f[1]; });
     var gallery = v(b, 'صور المعرض').split(/[،,\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
     if (!gallery.length) gallery = ['', '', '', ''];
@@ -520,11 +533,12 @@
         '<div class="in"><span class="badge coral" style="width:max-content">' + (book ? 'الأكثر حجزًا' : 'الأكثر طلبًا') + '</span><div class="top"><span class="nm">' + esc(v(best, 'اسم المنتج')) + '</span><span class="price">' + esc(price(v(best, 'السعر'))) + '</span></div>' +
         '<span class="note">' + esc(v(best, 'الوصف')) + '</span></div></div></div>' : '') +
       '<div class="bsec"><h2>' + (book ? 'الخدمات والباقات' : 'القائمة') + '</h2>' + UNDERLINE +
-        (groups.length ? groups.map(function (g) {
-          return '<span class="group-title">' + esc(g) + '</span>' + gmap[g].map(function (p, i) {
-            return '<div class="item"><div class="ph"><img loading="lazy" src="' + esc(photo(v(p, 'الصورة'), v(p, 'اسم المنتج'), tint(cat, i + 1), soon(b))) + '" alt="' + esc(v(p, 'اسم المنتج')) + '"></div>' +
+        (jump ? '<div class="jump" role="group" aria-label="أقسام القائمة">' + groups.map(function (g, k) { return '<button type="button" class="chip small" data-jump="' + k + '">' + esc(g) + '</button>'; }).join('') + '</div>' : '') +
+        (groups.length ? groups.map(function (g, k) {
+          return '<span class="group-title"' + (jump ? ' id="g-' + k + '"' : '') + '>' + esc(g) + '</span>' + gmap[g].map(function (p, i) {
+            return '<div class="item' + (plain(p) ? ' txt' : '') + '">' + (plain(p) ? '' : '<div class="ph"><img loading="lazy" src="' + esc(photo(v(p, 'الصورة'), v(p, 'اسم المنتج'), tint(cat, i + 1), soon(b))) + '" alt="' + esc(v(p, 'اسم المنتج')) + '"></div>') +
               '<div class="in"><span class="nm">' + esc(v(p, 'اسم المنتج')) + '</span>' + (v(p, 'الوصف') ? '<span class="ds">' + esc(v(p, 'الوصف')) + '</span>' : '') +
-              '<div class="pr"><span class="price">' + esc(price(v(p, 'السعر'))) + '</span>' + (v(p, 'الوحدة') ? '<span class="unit">' + esc(v(p, 'الوحدة')) + '</span>' : '') + (/^(موسمي|بالطلب)/.test(v(p, 'التوفر')) ? '<span class="badge coral">' + esc(v(p, 'التوفر')) + '</span>' : '') + '</div></div>' + orderLink(p) + '</div>';
+              '<div class="pr"><span class="price">' + esc(price(v(p, 'السعر'))) + '</span>' + (v(p, 'الوحدة') ? '<span class="unit">' + esc(v(p, 'الوحدة')) + '</span>' : '') + (/^(موسمي|بالطلب)/.test(v(p, 'التوفر')) ? '<span class="badge coral">' + esc(v(p, 'التوفر')) + '</span>' : '') + (plain(p) && yes(v(p, 'الأكثر طلبًا')) ? '<span class="badge coral">' + (book ? 'الأكثر حجزًا' : 'الأكثر طلبًا') + '</span>' : '') + '</div></div>' + orderLink(p) + '</div>';
           }).join('');
         }).join('') : '<p class="note">القائمة تُضاف قريبًا. ' + (wa ? 'راسلهم على واتساب للأسعار.' : ol ? 'الأسعار في ' + esc(ol.where) + '.' : callNum ? 'اتصل عليهم للأسعار.' : 'تابعنا للتحديث.') + '</p>') + '</div>' +
       '<div class="bsec"><h2>' + (book ? 'كيف أحجز؟' : 'كيف أطلب؟') + '</h2><div class="how">' +
@@ -547,6 +561,7 @@
       '</div>' +
       '<div class="sticky"><div class="in"><div class="lbl"><span>' + (mp != null ? 'الأسعار تبدأ من' : esc(name)) + '</span><b>' + (mp != null ? mp + ' ر.س' : esc(cat)) + '</b></div>' +
         (callNum && !callMain ? '<a class="call" data-track="call"' + T + ' href="tel:+' + esc(callNum) + '" aria-label="اتصال">' + I.call + '</a>' : '') + waBtn('btn-wa', 'واتساب') + '</div></div>';
+    app.querySelectorAll('[data-jump]').forEach(function (x) { x.addEventListener('click', function () { document.getElementById('g-' + x.getAttribute('data-jump')).scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); }); });
     document.getElementById('share').addEventListener('click', share);
     window.scrollTo(0, 0);
     motion(app);
