@@ -7,7 +7,8 @@
    + v3.3: short joining section with the two choices side by side, matches agreement version 3; the details go by WhatsApp;
    + v3.4: products are delivered or picked up;
    + v3.5: product limit per shoot (SHOOT_FIRST, SHOOT_SUB), unlimited listing: products without a photo show as short rows, long menus get group buttons;
-   + v3.6: a square cover photo shows taller on phones). Reads businesses from Google Sheets, renders
+   + v3.6: a square cover photo shows taller on phones;
+   + v3.7: «لا» in «رقم الاتصال» = WhatsApp only, no call button). Reads businesses from Google Sheets, renders
    the area home page and one business-page template. No build step needed. */
 (function () {
   'use strict';
@@ -469,7 +470,8 @@
     var book = v(b, 'نوع الزر') === 'احجز';
     var pre = C.WA_PREFILL || 'مرحبًا، شفت صفحتك على «من بحر»';
     var num = waNumber(v(b, 'واتساب'));
-    var callNum = waNumber(v(b, 'رقم الاتصال')) || num;
+    // empty = calls go to the WhatsApp number; «لا» (v3.7) = this business chose no calls, so no call button at all
+    var callNum = /^لا$/.test(v(b, 'رقم الاتصال')) ? '' : waNumber(v(b, 'رقم الاتصال')) || num;
     // a sample page has no owner yet: its WhatsApp goes to «من بحر» itself
     if (!num && v(b, 'الحالة') === 'مثال') num = waNumber(C.SITE_WHATSAPP);
     var wa = waLink(num, pre);
