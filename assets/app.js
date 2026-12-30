@@ -6,7 +6,8 @@
    + v2.8: two sections, full cards on top and small listings below, column «نوع الصفحة», see isMini
    + v3.3: short joining section with the two choices side by side, matches agreement version 3; the details go by WhatsApp;
    + v3.4: products are delivered or picked up;
-   + v3.5: product limit per shoot (SHOOT_FIRST, SHOOT_SUB), unlimited listing: products without a photo show as short rows, long menus get group buttons). Reads businesses from Google Sheets, renders
+   + v3.5: product limit per shoot (SHOOT_FIRST, SHOOT_SUB), unlimited listing: products without a photo show as short rows, long menus get group buttons;
+   + v3.6: a square cover photo shows taller on phones). Reads businesses from Google Sheets, renders
    the area home page and one business-page template. No build step needed. */
 (function () {
   'use strict';
@@ -417,6 +418,7 @@
       '.item.txt{padding:12px 14px;border-radius:18px;margin-bottom:8px}.item.txt .in{flex-flow:row wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}.item.txt .nm{flex:1 1 90px;min-width:0;overflow-wrap:anywhere}.item.txt .ds{order:3;flex:1 0 100%}.group-title{scroll-margin-top:64px}' +
       '.jump{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:8px 16px;background:var(--bg-jump,#F2FCFE);scrollbar-width:none}.jump::-webkit-scrollbar{display:none}.jump .chip{flex:none}' +
       '.btn-wa.mbtn{min-height:44px;margin:0 10px;font-size:15px;border-radius:13px;padding:0 10px}' +
+      '.cover.square img{object-position:50% 100%}@media (max-width:600px){.cover.square{aspect-ratio:6/5}}' +
       '.idcard.small{align-items:center;text-align:center;padding-top:0}.idcard.small .mlogo{width:84px;height:84px;margin-top:-42px}.idcard.small h1{padding:12px 0}';
     document.head.appendChild(st);
   })();
@@ -561,6 +563,12 @@
       '</div>' +
       '<div class="sticky"><div class="in"><div class="lbl"><span>' + (mp != null ? 'الأسعار تبدأ من' : esc(name)) + '</span><b>' + (mp != null ? mp + ' ر.س' : esc(cat)) + '</b></div>' +
         (callNum && !callMain ? '<a class="call" data-track="call"' + T + ' href="tel:+' + esc(callNum) + '" aria-label="اتصال">' + I.call + '</a>' : '') + waBtn('btn-wa', 'واتساب') + '</div></div>';
+    // v3.6: a square cover photo gets a taller frame on phones, so a group of products isn't cut. Tall and wide covers stay as before.
+    (function () {
+      var box = app.querySelector('.cover'), im = box && box.querySelector('img');
+      function fit() { var r = im.naturalWidth / im.naturalHeight; if (r > .9 && r < 1.12) box.classList.add('square'); }
+      if (im) { if (im.complete && im.naturalWidth) fit(); else im.addEventListener('load', fit); }
+    })();
     app.querySelectorAll('[data-jump]').forEach(function (x) { x.addEventListener('click', function () { document.getElementById('g-' + x.getAttribute('data-jump')).scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); }); });
     document.getElementById('share').addEventListener('click', share);
     window.scrollTo(0, 0);
