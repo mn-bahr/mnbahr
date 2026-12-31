@@ -8,7 +8,8 @@
    + v3.4: products are delivered or picked up;
    + v3.5: product limit per shoot (SHOOT_FIRST, SHOOT_SUB), unlimited listing: products without a photo show as short rows, long menus get group buttons;
    + v3.6: a square cover photo shows taller on phones;
-   + v3.7: «لا» in «رقم الاتصال» = WhatsApp only, no call button). Reads businesses from Google Sheets, renders
+   + v3.7: «لا» in «رقم الاتصال» = WhatsApp only, no call button;
+   + v3.8: the 49 SAR box says that what we shoot is listed, agreement 3.5). Reads businesses from Google Sheets, renders
    the area home page and one business-page template. No build step needed. */
 (function () {
   'use strict';
@@ -253,7 +254,7 @@
           '<li>' + I.drop + '<span><b>التصوير بدون أي مبلغ.</b> تختار لين ' + nProducts(SHOOT_FIRST) + ' تبرزها، توصّلها لنا، وتترك لنا قطعة من اختيارك.</span></li>' +
           '<li>' + I.drop + '<span><b>صفحة كاملة باسمك،</b> وريل جاهز تنشره في حسابك.</span></li>' +
           '<li>' + I.drop + '<span><b>أول شهر مجاني.</b> وبعده تختار:</span></li></ul>' +
-        '<div class="plans"><div class="full"><b>صفحة كاملة</b><em>49 ريال في الشهر</em><span>كل منتجاتك وأسعارها، بدون حد</span><span>كل شهرين: ريل، وتصوير لين ' + nProducts(SHOOT_SUB) + '</span><span>نوريك كيف التفاعل على صفحتك</span></div>' +
+        '<div class="plans"><div class="full"><b>صفحة كاملة</b><em>49 ريال في الشهر</em><span>كل اللي نصوّره لك، بصوره وأسعاره</span><span>كل شهرين: ريل، وتصوير لين ' + nProducts(SHOOT_SUB) + '</span><span>نوريك كيف التفاعل على صفحتك</span></div>' +
           '<div><b>صفحة أساسية</b><em>مجانية</em><span>اسمك وشعارك</span><span>صورة الغلاف</span><span>زر التواصل</span></div></div>' +
         '<p class="note">وباقي التفاصيل نرسلها لك على واتساب.</p>' +
         '<div class="pills"><span>صور احترافية</span><span>زبائن من حيّك</span><span>الوجه اختياري</span></div></div>' +
