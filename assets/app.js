@@ -282,10 +282,10 @@
   function faq(q, a) { return '<details><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>'; }
   function footer(bizName) {
     var report = siteWa('بلاغ' + (bizName ? ' عن صفحة: ' + bizName : '') + ' — ' + location.href);
-    return '<footer><div class="wrap"><div><a class="logo" href="#">' + logo() + '</a><small>صُنع في بحرة · <span dir="ltr">' + esc(C.DOMAIN || '') + '</span></small></div>' +
+    return '<footer><div class="wrap"><div><a class="logo" href="#">' + logo() + '</a><small>«من بحر» · ' + esc(C.ADDRESS || '') + '</small></div>' +
       '<div class="links"><a href="https://instagram.com/' + esc(C.INSTAGRAM) + '" target="_blank" rel="noopener">إنستقرام <span dir="ltr">@' + esc(C.INSTAGRAM) + '</span></a>' +
       (report ? '<a href="' + esc(siteWa('مرحبًا «من بحر»')) + '" target="_blank" rel="noopener">واتساب «من بحر»</a><a href="' + esc(report) + '" target="_blank" rel="noopener">بلّغ عن مشكلة</a>' : '<span>واتساب «من بحر»: قريبًا</span>') +
-      '</div></div></footer>';
+      '<a href="../about/">من نحن وخصوصيتك</a></div></div></footer>';
   }
   function matches(b) {
     if (filter.cat && v(b, 'القسم') !== filter.cat) return false;
@@ -459,7 +459,7 @@
       '<div class="idcard small">' + '<span class="mlogo" aria-hidden="true">' + esc(name.replace(/[«»(]/g, '').charAt(0)) + (lg ? '<img src="' + esc(lg) + '" alt="شعار ' + esc(name) + '" onerror="this.remove()">' : '') + '</span>' + '<h1>' + esc(name) + '</h1></div>' +
       '<div class="actions">' + contactBtn(b, 'btn-wa') + '</div>' +
       '<div class="bfoot"><a href="#list">شوف باقي أعمال ' + esc(AREA.name) + '</a>' +
-        (siteWa('x') ? '<a href="' + esc(siteWa('بلاغ عن صفحة: ' + name + ' — ' + location.href)) + '" target="_blank" rel="noopener">بلّغ عن مشكلة (واتساب «من بحر»)</a>' : '') + '</div></div>';
+        (siteWa('x') ? '<a href="' + esc(siteWa('بلاغ عن صفحة: ' + name + ' — ' + location.href)) + '" target="_blank" rel="noopener">بلّغ عن مشكلة (واتساب «من بحر»)</a>' : '') + '<a href="../about/">من نحن وخصوصيتك</a></div></div>';
     document.getElementById('share').addEventListener('click', share);
     window.scrollTo(0, 0); motion(app);
   }
@@ -562,7 +562,7 @@
       (v(b, 'إنستقرام') ? '<div class="bsec" style="text-align:center"><a href="https://instagram.com/' + esc(v(b, 'إنستقرام').replace(/^@/, '')) + '" target="_blank" rel="noopener">حسابهم في إنستقرام <span dir="ltr">@' + esc(v(b, 'إنستقرام').replace(/^@/, '')) + '</span></a></div>' : '') +
       '<div class="bfoot"><p>صفحة على <b>«من بحر»</b>، نتعامل مع كل نشاط بأنفسنا · <span dir="ltr">@' + esc(C.INSTAGRAM) + '</span></p>' +
         (siteWa('x') ? '<a href="' + esc(siteWa('بلاغ عن صفحة: ' + name + ' — ' + location.href)) + '" target="_blank" rel="noopener">بلّغ عن مشكلة (واتساب «من بحر»)</a>' : '') +
-        '<a href="#join">أضف نشاطك</a></div>' +
+        '<a href="#join">أضف نشاطك</a><a href="../about/">من نحن وخصوصيتك</a></div>' +
       '</div>' +
       '<div class="sticky"><div class="in"><div class="lbl"><span>' + (mp != null ? 'الأسعار تبدأ من' : esc(name)) + '</span><b>' + (mp != null ? mp + ' ر.س' : esc(cat)) + '</b></div>' +
         (callNum && !callMain ? '<a class="call" data-track="call"' + T + ' href="tel:+' + esc(callNum) + '" aria-label="اتصال">' + I.call + '</a>' : '') + waBtn('btn-wa', 'واتساب') + '</div></div>';

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>من نحن وخصوصيتك — «من بحر»</title>
+<meta name="description" content="من نحن، كيف توصل لنا، وش نسوي بالشكاوى، وكيف نتعامل مع بياناتك.">
+<meta name="theme-color" content="#0D3B66">
+<link rel="icon" href="../assets/drop.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+ .top{background:var(--deep);padding:16px 20px}
+ .top .in,main{max-width:640px;margin:0 auto}
+ main{padding:26px 20px 60px}
+ h1{font-family:var(--hand);font-size:30px;line-height:1.4;color:var(--deep)}
+ h2{font-family:var(--hand);font-size:21px;color:var(--deep);margin:28px 0 6px}
+ main p,main li{color:var(--body)}
+ main p+p{margin-top:6px}
+ ul{margin:0;padding:0 20px 0 0}
+ li+li{margin-top:6px}
+ .who{background:var(--foam);border:1px solid var(--border);border-radius:18px;padding:14px 18px;margin-top:12px}
+ .who div{display:flex;gap:10px;padding:5px 0}
+ .who b{color:var(--deep);min-width:72px}
+ .upd{font-size:14px;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a class="logo" href="../"><img src="../assets/min-bahr-logo-light.svg" alt="من بحر، الصفحة الرئيسية"></a></div></div>
+<main>
+ <h1>من نحن وخصوصيتك</h1>
+ <h2>من نحن</h2>
+ <p>«من بحر» دليل يعرّف بالأعمال المنزلية، ويوصّلك بصاحب النشاط مباشرة.</p>
+ <!-- الاسم والعنوان والأرقام تجي من assets/config.js -->
+ <div class="who">
+  <div><b>الاسم</b><span>من بحر</span></div>
+  <div><b>العنوان</b><span id="addr"></span></div>
+  <div><b>واتساب</b><a id="wa" dir="ltr" target="_blank" rel="noopener"></a></div>
+  <div><b>إنستقرام</b><a id="ig" dir="ltr" target="_blank" rel="noopener"></a></div>
+ </div>
+ <h2>الطلب والدفع</h2>
+ <p>تطلب من صاحب النشاط وتدفع له مباشرة. السعر النهائي والتوصيل والاسترجاع تتفقون عليها بينكم، و«من بحر» ما يستلم أي مبلغ.</p>
+ <h2>عندك شكوى؟</h2>
+ <p>اضغط «بلّغ عن مشكلة» في صفحة النشاط، أو راسلنا على واتساب. نراجعها مع صاحب النشاط ونرد عليك خلال 3 أيام عمل. وإذا كانت المعلومة غلط، نصحّحها أو نخفي الصفحة.</p>
+ <h2>بياناتك</h2>
+ <ul>
+  <li>ما نطلب منك تسجيل، وما نستخدم كوكيز.</li>
+  <li>نعدّ كم مرة انفتحت صفحة كل نشاط وانضغطت أزرارها، وما نعرف مين أنت. ويحفظ متصفحك علامة بسيطة عشان ما نعدّك مرتين في نفس اليوم.</li>
+  <li>الموقع يشتغل على خدمات GitHub وGoogle، وممكن تسجّل بيانات تقنية مثل عنوان الإنترنت (IP).</li>
+  <li>إذا راسلتنا أو انضميت لنا، نستخدم بياناتك للرد عليك وتجهيز صفحتك فقط. نحفظها في حسابات خاصة بكلمة سر، وقد تكون خوادمها خارج المملكة. ما نبيعها، وما نعطيها لأحد إلا إذا طلبها النظام.</li>
+  <li>تقدر تطلب نسخة من بياناتك أو تعديلها أو حذفها برسالة واتساب. ونحتفظ باتفاقية النشاط سنة بعد إخفاء صفحته.</li>
+ </ul>
+ <p class="upd">آخر تحديث: 31 ديسمبر 2026</p>
+</main>
+<script src="../assets/config.js"></script>
+<script>
+(function () {
+  var C = window.MNB || {}, n = String(C.SITE_WHATSAPP || ''), wa = document.getElementById('wa'), ig = document.getElementById('ig');
+  document.getElementById('addr').textContent = C.ADDRESS || '';
+  wa.textContent = n; wa.href = 'https://wa.me/' + n.replace(/\D/g, '').replace(/^0/, '966');
+  ig.textContent = '@' + C.INSTAGRAM; ig.href = 'https://instagram.com/' + C.INSTAGRAM;
+})();
+</script>
+</body>
+</html>
